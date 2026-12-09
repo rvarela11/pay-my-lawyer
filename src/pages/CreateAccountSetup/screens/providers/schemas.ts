@@ -1,3 +1,4 @@
+import type { InferType } from 'yup';
 import { PROVIDER_IDS, type Provider } from '@/pages/CreateAccountSetup/ids.ts';
 import { dwollaSchema } from './dwolla/validation.ts';
 import { usioSchema } from './usio/validation.ts';
@@ -10,6 +11,11 @@ export const PROVIDER_SCHEMAS = {
 } as const;
 
 export type FormProviderId = keyof typeof PROVIDER_SCHEMAS;
+
+// The answers in any provider's form, for screens every provider shares (Review & submit).
+export type ProviderFormValues = InferType<
+  (typeof PROVIDER_SCHEMAS)[FormProviderId]
+>;
 
 // "Set up payments later" has no form.
 export const hasProviderForm = (

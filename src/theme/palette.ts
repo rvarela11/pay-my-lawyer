@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { ThemeOptions } from '@mui/material/styles';
+import { alpha, type ThemeOptions } from '@mui/material/styles';
 
 declare module '@mui/material/styles' {
   interface Palette {
@@ -52,7 +52,9 @@ export const PALETTE = {
   brand: BRAND,
   primary: { contrastText: '#fff', main: INK },
   secondary: { contrastText: INK, main: BRAND.accent },
-  text: { primary: INK, secondary: INK },
+  // Secondary text (labels, step counts, fine print, unfocused field labels) is ink at 70%: about 8:1 on
+  // the background and paper, well above AA, but a step back from the values it sits beside.
+  text: { primary: INK, secondary: alpha(INK, 0.7) },
 } satisfies ThemeOptions['palette'];
 
 // Sets --accent to a product's color, read from the theme's CSS variables.

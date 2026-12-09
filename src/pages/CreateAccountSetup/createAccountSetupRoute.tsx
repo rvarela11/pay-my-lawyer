@@ -5,11 +5,13 @@ import { PlaceholderScreen } from './screens/PlaceholderScreen/PlaceholderScreen
 import { DwollaBusinessScreen } from './screens/providers/dwolla/DwollaBusinessScreen/DwollaBusinessScreen.tsx';
 import { UsioBusinessScreen } from './screens/providers/usio/UsioBusinessScreen/UsioBusinessScreen.tsx';
 import { ProviderScreen } from './screens/ProviderScreen/ProviderScreen.tsx';
+import { ReviewScreen } from './screens/ReviewScreen/ReviewScreen.tsx';
 import { SCREENS } from './steps.ts';
 
 const SCREEN_ELEMENTS = {
   dwollaBusiness: <DwollaBusinessScreen />,
   provider: <ProviderScreen />,
+  review: <ReviewScreen />,
   usioBusiness: <UsioBusinessScreen />,
 };
 

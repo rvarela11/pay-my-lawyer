@@ -1,0 +1,10 @@
+/* A line between owners, and one under the last, above the ownership split. */
+.owner + .owner {
+  border-top: 1px solid var(--mui-palette-divider);
+  padding-top: calc(var(--mui-spacing) * 3);
+}
+
+.owners {
+  border-bottom: 1px solid var(--mui-palette-divider);
+  padding-bottom: calc(var(--mui-spacing) * 3);
+}
