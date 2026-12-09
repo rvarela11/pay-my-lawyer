@@ -8,7 +8,6 @@ type Props = { children: ReactNode; label: string };
 // above it on phones.
 export const ReviewDetail = ({ children, label }: Props) => (
   <Stack
-    component='div'
     direction={{ sm: 'row', xs: 'column' }}
     spacing={{ sm: 2, xs: 0 }}
     useFlexGap
