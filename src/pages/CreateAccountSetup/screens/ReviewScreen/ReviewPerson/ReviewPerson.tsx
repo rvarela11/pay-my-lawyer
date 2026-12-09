@@ -1,4 +1,5 @@
 import type { Owner } from '@/pages/CreateAccountSetup/components/owners/OwnerDialog/validation.ts';
+import { fullName } from '@/pages/CreateAccountSetup/components/owners/OwnersList/toOwnerRows.ts';
 import { formatAddress, formatDate } from '../formatReview.ts';
 import { MaskedNumber } from '../MaskedNumber/MaskedNumber.tsx';
 import { ReviewDetail } from '../ReviewDetail/ReviewDetail.tsx';
@@ -28,31 +29,35 @@ type Props = {
 };
 
 // One person's answers, in the order About you asks them; an owner's empty Bar Card number is left out.
-export const ReviewPerson = ({ email, person }: Props) => (
-  <ReviewDetails>
-    <ReviewDetail label='Name'>
-      {`${person.firstName} ${person.lastName}`}
-    </ReviewDetail>
-    {email && <ReviewDetail label='Email'>{email}</ReviewDetail>}
-    <ReviewDetail label='Job title'>{person.jobTitle}</ReviewDetail>
-    {person.barNumber && (
-      <ReviewDetail label='Bar Card number'>{person.barNumber}</ReviewDetail>
-    )}
-    <ReviewDetail label='Ownership'>{`${person.ownership}%`}</ReviewDetail>
-    <ReviewDetail label='Date of birth'>
-      {formatDate(person.dateOfBirth)}
-    </ReviewDetail>
-    <ReviewDetail label='SSN'>
-      <MaskedNumber mask='•••-••-' value={person.ssn} />
-    </ReviewDetail>
-    <ReviewDetail label='Home address'>
-      {formatAddress({
-        city: person.homeCity,
-        line1: person.homeAddress1,
-        line2: person.homeAddress2,
-        state: person.homeState,
-        zip: person.homeZip,
-      })}
-    </ReviewDetail>
-  </ReviewDetails>
-);
+export const ReviewPerson = ({ email, person }: Props) => {
+  const barNumber = person.barNumber.trim();
+
+  return (
+    <ReviewDetails>
+      <ReviewDetail label='Name'>
+        {fullName(person.firstName.trim(), person.lastName.trim())}
+      </ReviewDetail>
+      {email && <ReviewDetail label='Email'>{email}</ReviewDetail>}
+      <ReviewDetail label='Job title'>{person.jobTitle}</ReviewDetail>
+      {barNumber && (
+        <ReviewDetail label='Bar Card number'>{barNumber}</ReviewDetail>
+      )}
+      <ReviewDetail label='Ownership'>{`${Number(person.ownership)}%`}</ReviewDetail>
+      <ReviewDetail label='Date of birth'>
+        {formatDate(person.dateOfBirth)}
+      </ReviewDetail>
+      <ReviewDetail label='SSN'>
+        <MaskedNumber mask='•••-••-' value={person.ssn} />
+      </ReviewDetail>
+      <ReviewDetail label='Home address'>
+        {formatAddress({
+          city: person.homeCity,
+          line1: person.homeAddress1,
+          line2: person.homeAddress2,
+          state: person.homeState,
+          zip: person.homeZip,
+        })}
+      </ReviewDetail>
+    </ReviewDetails>
+  );
+};

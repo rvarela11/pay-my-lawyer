@@ -12,12 +12,14 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PATHS } from '@/routes/paths.ts';
 import { CREATE_ACCOUNT_SETUP_ROUTE } from './createAccountSetupRoute.tsx';
+import { PROVIDER_IDS, SCREEN_IDS } from './ids.ts';
 // The About you screens load on demand. Importing them here loads their code before any test
 // runs, so the first test to reach one doesn't wait on that load.
 import './screens/providers/dwolla/DwollaAboutScreen/DwollaAboutScreen.tsx';
 import './screens/providers/dwolla/DwollaOwnersScreen/DwollaOwnersScreen.tsx';
 import './screens/providers/usio/UsioAboutScreen/UsioAboutScreen.tsx';
 import './screens/providers/usio/UsioOwnersScreen/UsioOwnersScreen.tsx';
+import { STAGES } from './steps.ts';
 
 const PROVIDER_HEADING = 'How would you like to get paid?';
 
@@ -1152,10 +1154,19 @@ describe('CreateAccountSetup', () => {
     });
   });
 
-  describe.each(['Usio', 'Dwolla'])('%s review', (provider) => {
-    // Walks to Review & submit, adding owners on the way.
+  describe.each([
+    ['Usio', PROVIDER_IDS.usio],
+    ['Dwolla', PROVIDER_IDS.dwolla],
+  ] as const)('%s review', (provider, providerId) => {
+    // Whether this provider's path has the ID documents step before Review.
+    const hasIdStep = STAGES[providerId].some((stage) =>
+      stage.screens.includes(SCREEN_IDS.ids),
+    );
+
+    // Walks to Review & submit, adding owners on the way. `business` fills extra Business details fields.
     const toReview = async (
       owners: { barNumber?: string; ownership: string }[] = [],
+      business?: (user: ReturnType<typeof userEvent.setup>) => Promise<void>,
     ) => {
       const wizard = renderWizard();
       const total = owners.reduce(
@@ -1166,6 +1177,7 @@ describe('CreateAccountSetup', () => {
       await chooseProvider(wizard.user, provider);
       await heading('Business details');
       await fillBusiness(wizard.user);
+      await business?.(wizard.user);
       await clickNext(wizard.user);
       await fillAbout(wizard.user, String(100 - total));
       await clickNext(wizard.user);
@@ -1177,7 +1189,7 @@ describe('CreateAccountSetup', () => {
 
       await clickNext(wizard.user);
 
-      if (provider === 'Dwolla') {
+      if (hasIdStep) {
         await heading('ID documents');
         await clickNext(wizard.user);
       }
@@ -1235,6 +1247,25 @@ describe('CreateAccountSetup', () => {
       expect(
         within(business).queryByText('Website', { selector: 'dt' }),
       ).not.toBeInTheDocument();
+    });
+
+    it('leaves out optional business fields that are only spaces', async () => {
+      await toReview([], async (user) => {
+        await paste(user, 'Doing business as (optional)', '   ');
+        await paste(user, 'Website (optional)', '   ');
+        await paste(user, 'Address 2 (optional)', '   ');
+      });
+      const business = section('Business details');
+
+      expect(
+        within(business).queryByText('Doing business as', { selector: 'dt' }),
+      ).not.toBeInTheDocument();
+      expect(
+        within(business).queryByText('Website', { selector: 'dt' }),
+      ).not.toBeInTheDocument();
+      expect(valueOf(business, 'Address').textContent).toBe(
+        '1 Main St\nAustin, TX 78701',
+      );
     });
 
     it('shows your details with only the last four SSN digits', async () => {

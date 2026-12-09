@@ -16,6 +16,10 @@ import { ReviewSection } from './ReviewSection/ReviewSection.tsx';
 export const ReviewScreen = () => {
   const { getValues } = useFormContext<ProviderFormValues>();
   const values = getValues();
+  // The form keeps answers as typed (Next only validates), so an optional field of only spaces
+  // counts as empty.
+  const dba = values.dba.trim();
+  const website = values.website.trim();
 
   return (
     <Stack spacing={2} useFlexGap>
@@ -27,9 +31,7 @@ export const ReviewScreen = () => {
           <ReviewDetail label='Legal business name'>
             {values.legalBusinessName}
           </ReviewDetail>
-          {values.dba && (
-            <ReviewDetail label='Doing business as'>{values.dba}</ReviewDetail>
-          )}
+          {dba && <ReviewDetail label='Doing business as'>{dba}</ReviewDetail>}
           <ReviewDetail label='EIN'>
             <MaskedNumber mask='••-•••' value={values.ein} />
           </ReviewDetail>
@@ -43,9 +45,7 @@ export const ReviewScreen = () => {
             })}
           </ReviewDetail>
           <ReviewDetail label='Phone'>{values.phone}</ReviewDetail>
-          {values.website && (
-            <ReviewDetail label='Website'>{values.website}</ReviewDetail>
-          )}
+          {website && <ReviewDetail label='Website'>{website}</ReviewDetail>}
         </ReviewDetails>
       </ReviewSection>
       <ReviewSection title='About you'>

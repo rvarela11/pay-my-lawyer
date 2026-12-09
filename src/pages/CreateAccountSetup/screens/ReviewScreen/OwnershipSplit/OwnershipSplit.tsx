@@ -1,4 +1,5 @@
 import { Stack, Typography } from '@mui/material';
+import { OWNER_LABELS } from '@/pages/CreateAccountSetup/components/owners/OwnersList/ownerLabels.ts';
 import {
   type OwnerRow,
   totalOwnership,
@@ -11,7 +12,7 @@ type Props = { rows: OwnerRow[] };
 export const OwnershipSplit = ({ rows }: Props) => (
   <Stack spacing={1.5} useFlexGap>
     <Typography component='h3' variant='subtitle2'>
-      Ownership
+      {OWNER_LABELS.ownership}
     </Typography>
     <Stack className={styles.list} component='dl' spacing={1} useFlexGap>
       {rows.map((row) => (
@@ -37,7 +38,7 @@ export const OwnershipSplit = ({ rows }: Props) => (
         useFlexGap
       >
         <Typography component='dt' variant='subtitle2'>
-          Total
+          {OWNER_LABELS.total}
         </Typography>
         <Typography
           className={styles.percent}

@@ -8,9 +8,13 @@ type Address = {
   zip: string;
 };
 
-// Street lines, then "City, ST 78701", one per line; an empty Address 2 is left out.
+// Street lines, then "City, ST 78701", one per line. The form keeps answers as typed (Next only
+// validates), so lines are trimmed here and an Address 2 of only spaces is left out.
 export const formatAddress = ({ city, line1, line2, state, zip }: Address) =>
-  [line1, line2, `${city}, ${state} ${zip}`].filter(Boolean).join('\n');
+  [line1, line2, `${city.trim()}, ${state} ${zip.trim()}`]
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join('\n');
 
 export const formatDate = (date: Dayjs | null) =>
   date?.format('MM/DD/YYYY') ?? '';
