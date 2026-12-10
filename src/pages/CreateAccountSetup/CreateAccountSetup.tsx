@@ -15,7 +15,7 @@ import styles from './CreateAccountSetup.module.css';
 import type { SetupContext } from './hooks/useSetupContext.ts';
 import { useSetupForms } from './hooks/useSetupForms.ts';
 import { useSetupProgress } from './hooks/useSetupProgress.ts';
-import { useWizardNavigation } from './hooks/useWizardNavigation.ts';
+import { useWizardNavigation } from './hooks/useWizardNavigation/useWizardNavigation.ts';
 import { SCREEN_IDS, type ScreenId, TITLE_ID } from './ids.ts';
 import { getScreenByPath, getStagePosition, SCREENS, STAGES } from './steps.ts';
 
