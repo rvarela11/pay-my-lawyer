@@ -17,9 +17,9 @@ import type { useSetupProgress } from '../useSetupProgress.ts';
 import { useSubmitApplication } from '../useSubmitApplication.ts';
 import { checkScreen, refreshErrors } from './screenChecks.ts';
 import {
-  canReturnToReview,
   getNextScreen,
   getScreensBeforeReview,
+  getScreenState,
 } from './screenOrder.ts';
 
 type Options = {
@@ -43,25 +43,12 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
     submitted,
   } = progress;
 
-  const order = provider ? getScreenOrder(provider) : [];
-  const reviewIndex = order.indexOf(SCREEN_IDS.review);
-  // Once the application is sent, its answers can't change: every screen up to and including Review,
-  // and the provider choice, is closed (opening one redirects to the furthest screen).
-  const isLocked = (id: ScreenId) =>
-    submitted &&
-    (id === SCREEN_IDS.provider || order.indexOf(id) <= reviewIndex);
-  const isReachable =
-    screen !== null &&
-    !isLocked(screen) &&
-    (screen === SCREEN_IDS.provider ||
-      (order.includes(screen) &&
-        order.indexOf(screen) <= order.indexOf(furthest)));
-  const previous =
-    screen === null || screen === SCREEN_IDS.provider
-      ? null
-      : (order[order.indexOf(screen) - 1] ?? SCREEN_IDS.provider);
-  const canGoBack = previous !== null && !isLocked(previous);
-  const returnsToReview = canReturnToReview(provider, screen, furthest);
+  const { canGoBack, isReachable, previous, returnsToReview } = getScreenState({
+    furthest,
+    provider,
+    screen,
+    submitted,
+  });
 
   // An edit can break a later screen (raising your share can push the owners' total over 100%), so
   // check every screen up to Review and open the first that now fails.
@@ -82,8 +69,12 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
     await navigate(SCREENS.review.path);
   };
 
-  // afterSubmit: the application was just sent, so the lock starts as the next screen opens.
-  const goForward = async (current: ScreenId, afterSubmit = false) => {
+  // submitted: the application was just sent, so the lock starts as the next screen opens (any earlier
+  // and Review would close while it's still showing).
+  const goForward = async (
+    current: ScreenId,
+    { submitted: justSubmitted = false } = {},
+  ) => {
     let nextProvider = provider;
     let nextFurthest = furthest;
 
@@ -118,12 +109,32 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
 
     await refreshErrors(forms.getForm(next, nextProvider), next);
 
-    if (afterSubmit) {
+    if (justSubmitted) {
       markSubmitted();
     }
 
     saveProgress({ furthest: nextFurthest, provider: nextProvider });
     await navigate(SCREENS[next].path);
+  };
+
+  // Review's Next: send the answers, then move on and lock them.
+  const submitApplication = async (current: ScreenId) => {
+    if (isSubmitting || !hasProviderForm(provider)) {
+      return;
+    }
+
+    const sent = await submit({
+      // Through the schema, so the answers are typed and sent the way they were checked (trimmed).
+      answers: PROVIDER_SCHEMAS[provider].cast(
+        forms.getForm(current, provider).getValues(),
+      ),
+      origin: ORIGINS.landing,
+      provider,
+    });
+
+    if (sent) {
+      await goForward(current, { submitted: true });
+    }
   };
 
   const goNext = async () => {
@@ -137,27 +148,12 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
     }
 
     if (screen === SCREEN_IDS.review) {
-      if (isSubmitting || !hasProviderForm(provider)) {
-        return;
-      }
-
-      const sent = await submit({
-        // Through the schema, so the answers are typed and sent the way they were checked (trimmed).
-        answers: PROVIDER_SCHEMAS[provider].cast(
-          forms.getForm(screen, provider).getValues(),
-        ),
-        origin: ORIGINS.landing,
-        provider,
-      });
-
-      if (sent) {
-        await goForward(screen, true);
-      }
-
-      return;
+      await submitApplication(screen);
+    } else if (returnsToReview) {
+      await goBackToReview(screen);
+    } else {
+      await goForward(screen);
     }
-
-    await (returnsToReview ? goBackToReview(screen) : goForward(screen));
   };
 
   const goBack = () => {
