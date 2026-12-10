@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import type { Owner } from '@/pages/CreateAccountSetup/components/owners/OwnerDialog/validation.ts';
@@ -11,7 +10,6 @@ import type { UsioValues } from '../validation.ts';
 export const UsioOwnersScreen = () => {
   const navigate = useNavigate();
   const {
-    clearErrors,
     control,
     formState: { errors },
     getValues,
@@ -46,12 +44,6 @@ export const UsioOwnersScreen = () => {
       update(index, owner);
     }
   };
-
-  // A total error from an earlier Next may be out of date once the applicant changes their % in
-  // About you, so it's cleared on arrival; Next checks the total again.
-  useEffect(() => {
-    clearErrors(USIO_FIELDS.owners);
-  }, [clearErrors]);
 
   return (
     <OwnersList

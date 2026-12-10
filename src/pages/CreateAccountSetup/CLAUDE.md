@@ -6,6 +6,7 @@
 - The provider choice (`ProviderScreen`, its own small form in `validation.ts`) picks the path. `steps.ts` defines every screen in `SCREENS` (path, title, the fields Next checks) and each provider's order in `STAGES`. Order always comes from `STAGES`, never from numbers.
 - Each provider with a form has its own React Hook Form, created in `hooks/useSetupForms.ts` from `PROVIDER_SCHEMAS` (`screens/providers/schemas.ts`), so providers never share a field. The forms live in the layout, so answers survive switching providers back and forth. "Later" has no form.
 - Next (`hooks/useWizardNavigation.ts`) validates only the current screen's `fields` with `trigger`, marks them touched, then moves on and records the furthest screen reached. Opening a screen past that redirects to the furthest one. Back to the provider choice with answers opens the Start over dialog.
+- Once Review has been reached, Next on an earlier screen reads "Back to review" (`returnsToReview`). It checks that screen, then every screen up to Review, and opens the first that now fails (an edit can break a later screen, like raising your % past the owners' total) or Review.
 - Progress is in memory only (`hooks/useSetupProgress.ts`): every visit starts at the provider choice. No resume, by design.
 - Routes come from `SCREENS` in `createAccountSetupRoute.tsx`. Screens with the date picker load lazily (`LAZY_SCREENS`). A screen without an element yet shows `PlaceholderScreen`.
 

@@ -35,6 +35,7 @@ export const CreateAccountSetup = () => {
     handleStartOverCancel,
     isReachable,
     isStartOverOpen,
+    returnsToReview,
   } = useWizardNavigation({ forms, progress, screen });
 
   const form = forms.getForm(screen, provider);
@@ -122,7 +123,7 @@ export const CreateAccountSetup = () => {
                   type='submit'
                   variant='contained'
                 >
-                  Next
+                  {returnsToReview ? 'Back to review' : 'Next'}
                 </Button>
               )}
             </Stack>

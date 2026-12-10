@@ -1087,7 +1087,13 @@ describe('CreateAccountSetup', () => {
       await clickNext(user);
       await heading('Beneficial owners');
 
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      await waitFor(() =>
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument(),
+      );
+      // The out-of-date error never shows, so it can't take focus from the heading.
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Beneficial owners' }),
+      ).toHaveFocus();
     });
 
     it('moves focus to Add owner after removing an owner', async () => {
@@ -1284,6 +1290,68 @@ describe('CreateAccountSetup', () => {
 
       expect(await heading('Beneficial owners')).toHaveFocus();
       expect(screen.getByText('Ben Ortiz')).toBeInTheDocument();
+    });
+
+    it('offers Back to review after Edit', async () => {
+      const { user } = await toReview();
+
+      await user.click(
+        screen.getByRole('link', { name: 'Edit business details' }),
+      );
+      await heading('Business details');
+
+      expect(
+        screen.getByRole('button', { name: 'Back to review' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'Next' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('returns to Review after a valid edit', async () => {
+      const { user } = await toReview();
+
+      await user.click(screen.getByRole('link', { name: 'Edit about you' }));
+      await heading('About you');
+      await user.click(screen.getByRole('button', { name: 'Back to review' }));
+
+      expect(await heading('Review & submit')).toHaveFocus();
+    });
+
+    it('stays on the screen when an edit is invalid', async () => {
+      const { user } = await toReview();
+
+      await user.click(
+        screen.getByRole('link', { name: 'Edit business details' }),
+      );
+      await heading('Business details');
+      await user.clear(screen.getByLabelText('Legal business name'));
+      await user.click(screen.getByRole('button', { name: 'Back to review' }));
+
+      expect(screen.getByLabelText('Legal business name')).toHaveFocus();
+      expect(
+        screen.getByLabelText('Legal business name'),
+      ).toHaveAccessibleDescription('Legal business name is required');
+    });
+
+    it('opens Beneficial owners when an edit pushes the total over 100%', async () => {
+      const { user } = await toReview([{ ownership: '50' }]);
+
+      await user.click(screen.getByRole('link', { name: 'Edit about you' }));
+      await heading('About you');
+      await user.clear(screen.getByLabelText('Ownership (%)'));
+      await user.type(screen.getByLabelText('Ownership (%)'), '80');
+      await user.click(screen.getByRole('button', { name: 'Back to review' }));
+
+      expect(await heading('Beneficial owners')).toBeInTheDocument();
+      expect(
+        await screen.findByText(
+          "Total ownership is 130%. It can't be over 100%.",
+        ),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Back to review' }),
+      ).toBeInTheDocument();
     });
 
     it('shows the business details with only the last four EIN digits', async () => {
