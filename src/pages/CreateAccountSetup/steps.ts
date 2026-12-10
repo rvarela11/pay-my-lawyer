@@ -12,8 +12,18 @@ import {
   type ScreenId,
 } from './ids.ts';
 
-// fields: the names Next checks, in the form the screen belongs to.
-type Screen = { fields: readonly string[]; path: string; title: string };
+type Screen = {
+  // The names Next checks, in the form the screen belongs to.
+  fields: readonly string[];
+  // Whether the screen has a Back button. The screens right after Review only open once the
+  // application is sent, so their Back would lead into the locked answers.
+  hasBack: boolean;
+  // Whether the screen closes once the application is sent: its answers went with it, so opening it
+  // redirects to the furthest screen.
+  lockedAfterSubmit: boolean;
+  path: string;
+  title: string;
+};
 
 export type Stage = { label: string; screens: readonly ScreenId[] };
 
@@ -21,37 +31,57 @@ export type Stage = { label: string; screens: readonly ScreenId[] };
 export const SCREENS: Record<ScreenId, Screen> = {
   [SCREEN_IDS.about]: {
     fields: ABOUT_FIELDS,
+    hasBack: true,
+    lockedAfterSubmit: true,
     path: PATHS.setupAbout,
     title: 'About you',
   },
   [SCREEN_IDS.agreement]: {
     fields: [],
+    hasBack: false,
+    lockedAfterSubmit: false,
     path: PATHS.setupAgreement,
     title: 'Agreement',
   },
   [SCREEN_IDS.bankAccount]: {
     fields: [],
+    hasBack: false,
+    lockedAfterSubmit: false,
     path: PATHS.setupBankAccount,
     title: 'Bank account',
   },
   [SCREEN_IDS.business]: {
     fields: BUSINESS_FIELDS,
+    hasBack: true,
+    lockedAfterSubmit: true,
     path: PATHS.setupBusiness,
     title: 'Business details',
   },
   [SCREEN_IDS.owners]: {
     fields: OWNERS_FIELDS,
+    hasBack: true,
+    lockedAfterSubmit: true,
     path: PATHS.setupOwners,
     title: 'Beneficial owners',
   },
-  [SCREEN_IDS.portal]: { fields: [], path: PATHS.setupPortal, title: 'Portal' },
+  [SCREEN_IDS.portal]: {
+    fields: [],
+    hasBack: true,
+    lockedAfterSubmit: false,
+    path: PATHS.setupPortal,
+    title: 'Portal',
+  },
   [SCREEN_IDS.provider]: {
     fields: [FIELDS.provider],
+    hasBack: false,
+    lockedAfterSubmit: true,
     path: PATHS.setupProvider,
     title: 'How would you like to get paid?',
   },
   [SCREEN_IDS.review]: {
     fields: [],
+    hasBack: true,
+    lockedAfterSubmit: true,
     path: PATHS.setupReview,
     title: 'Review & submit',
   },
