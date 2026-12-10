@@ -3,7 +3,7 @@ import {
   SCREEN_IDS,
   type ScreenId,
 } from '@/pages/CreateAccountSetup/ids.ts';
-import { getScreenOrder } from '@/pages/CreateAccountSetup/steps.ts';
+import { getScreenOrder, SCREENS } from '@/pages/CreateAccountSetup/steps.ts';
 
 type ScreenStateOptions = {
   furthest: ScreenId;
@@ -14,7 +14,6 @@ type ScreenStateOptions = {
 
 // What the navigation needs to know about the screen that's open.
 type ScreenState = {
-  canGoBack: boolean;
   isReachable: boolean;
   // The screen Back opens: the provider choice from the first screen, null on the provider choice.
   previous: ScreenId | null;
@@ -77,7 +76,6 @@ export const getScreenState = ({
 }: ScreenStateOptions): ScreenState => {
   if (!screen) {
     return {
-      canGoBack: false,
       isReachable: false,
       previous: null,
       returnsToReview: false,
@@ -85,29 +83,16 @@ export const getScreenState = ({
   }
 
   const order = provider ? getScreenOrder(provider) : [];
-  const previous = getPreviousScreen(order, screen);
-  const isOpen = (id: ScreenId) => !isLocked(order, id, submitted);
 
   return {
-    canGoBack: previous !== null && isOpen(previous),
     // The provider choice is always open until submitting; other screens only up to the furthest reached.
+    // Once the application is sent, screens marked lockedAfterSubmit close.
     isReachable:
-      isOpen(screen) &&
+      !(submitted && SCREENS[screen].lockedAfterSubmit) &&
       (screen === SCREEN_IDS.provider ||
         (order.includes(screen) &&
           order.indexOf(screen) <= order.indexOf(furthest))),
-    previous,
+    previous: getPreviousScreen(order, screen),
     returnsToReview: canReturnToReview(order, screen, furthest),
   };
 };
-
-// Once the application is sent, its answers can't change: the provider choice and every screen up to
-// and including Review are closed (opening one redirects to the furthest screen).
-const isLocked = (
-  order: readonly ScreenId[],
-  id: ScreenId,
-  submitted: boolean,
-) =>
-  submitted &&
-  (id === SCREEN_IDS.provider ||
-    order.indexOf(id) <= order.indexOf(SCREEN_IDS.review));
