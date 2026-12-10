@@ -14,7 +14,6 @@ type ScreenStateOptions = {
 
 // What the navigation needs to know about the screen that's open.
 type ScreenState = {
-  canGoBack: boolean;
   isReachable: boolean;
   // The screen Back opens: the provider choice from the first screen, null on the provider choice.
   previous: ScreenId | null;
@@ -77,7 +76,6 @@ export const getScreenState = ({
 }: ScreenStateOptions): ScreenState => {
   if (!screen) {
     return {
-      canGoBack: false,
       isReachable: false,
       previous: null,
       returnsToReview: false,
@@ -85,15 +83,8 @@ export const getScreenState = ({
   }
 
   const order = provider ? getScreenOrder(provider) : [];
-  const previous = getPreviousScreen(order, screen);
 
   return {
-    // Back never leads into a screen locked after submitting: once the application is sent, Portal's
-    // previous screen is Review, so its Back is hidden. On "Set up payments later" it opens the provider choice.
-    canGoBack:
-      SCREENS[screen].hasBack &&
-      previous !== null &&
-      !(submitted && SCREENS[previous].lockedAfterSubmit),
     // The provider choice is always open until submitting; other screens only up to the furthest reached.
     // Once the application is sent, screens marked lockedAfterSubmit close.
     isReachable:
@@ -101,7 +92,7 @@ export const getScreenState = ({
       (screen === SCREEN_IDS.provider ||
         (order.includes(screen) &&
           order.indexOf(screen) <= order.indexOf(furthest))),
-    previous,
+    previous: getPreviousScreen(order, screen),
     returnsToReview: canReturnToReview(order, screen, furthest),
   };
 };

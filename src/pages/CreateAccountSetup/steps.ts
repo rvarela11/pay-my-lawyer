@@ -15,8 +15,8 @@ import {
 type Screen = {
   // The names Next checks, in the form the screen belongs to.
   fields: readonly string[];
-  // Whether the screen has a Back button. It's still hidden where it would lead into a screen locked
-  // after submitting (Portal's Back on Usio and Dwolla).
+  // Whether the screen has a Back button. It's hidden after submitting, since Back would lead into the
+  // locked answers (Portal's previous screen is Review).
   hasBack: boolean;
   // Whether the screen closes once the application is sent: its answers went with it, so opening it
   // redirects to the furthest screen.
