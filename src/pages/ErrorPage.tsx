@@ -2,12 +2,7 @@ import { isRouteErrorResponse, useRouteError } from 'react-router';
 
 export const ErrorPage = () => {
   const error = useRouteError();
-
-  const message = isRouteErrorResponse(error)
-    ? `${error.status} ${error.statusText}`
-    : error instanceof Error
-      ? error.message
-      : 'Unknown error';
+  const message = getErrorMessage(error);
 
   return (
     <section>
@@ -15,4 +10,17 @@ export const ErrorPage = () => {
       <p>{message}</p>
     </section>
   );
+};
+
+// A route error response shows its status; a thrown Error its message.
+const getErrorMessage = (error: unknown) => {
+  if (isRouteErrorResponse(error)) {
+    return `${error.status} ${error.statusText}`;
+  }
+
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  return 'Unknown error';
 };

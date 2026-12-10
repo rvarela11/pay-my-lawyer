@@ -21,6 +21,9 @@ type Screen = {
   // Whether the screen closes once the application is sent: its answers went with it, so opening it
   // redirects to the furthest screen.
   lockedAfterSubmit: boolean;
+  // The main button's label; null means the screen has no main button (Portal ends the wizard).
+  // Back to review replaces it at runtime once Review has been reached.
+  nextLabel: string | null;
   path: string;
   title: string;
 };
@@ -33,6 +36,7 @@ export const SCREENS: Record<ScreenId, Screen> = {
     fields: ABOUT_FIELDS,
     hasBack: true,
     lockedAfterSubmit: true,
+    nextLabel: 'Next',
     path: PATHS.setupAbout,
     title: 'About you',
   },
@@ -40,6 +44,7 @@ export const SCREENS: Record<ScreenId, Screen> = {
     fields: [],
     hasBack: false,
     lockedAfterSubmit: false,
+    nextLabel: 'Next',
     path: PATHS.setupAgreement,
     title: 'Agreement',
   },
@@ -47,6 +52,7 @@ export const SCREENS: Record<ScreenId, Screen> = {
     fields: [],
     hasBack: false,
     lockedAfterSubmit: false,
+    nextLabel: 'Next',
     path: PATHS.setupBankAccount,
     title: 'Bank account',
   },
@@ -54,6 +60,7 @@ export const SCREENS: Record<ScreenId, Screen> = {
     fields: BUSINESS_FIELDS,
     hasBack: true,
     lockedAfterSubmit: true,
+    nextLabel: 'Next',
     path: PATHS.setupBusiness,
     title: 'Business details',
   },
@@ -61,6 +68,7 @@ export const SCREENS: Record<ScreenId, Screen> = {
     fields: OWNERS_FIELDS,
     hasBack: true,
     lockedAfterSubmit: true,
+    nextLabel: 'Next',
     path: PATHS.setupOwners,
     title: 'Beneficial owners',
   },
@@ -68,6 +76,7 @@ export const SCREENS: Record<ScreenId, Screen> = {
     fields: [],
     hasBack: true,
     lockedAfterSubmit: false,
+    nextLabel: null,
     path: PATHS.setupPortal,
     title: 'Portal',
   },
@@ -75,6 +84,7 @@ export const SCREENS: Record<ScreenId, Screen> = {
     fields: [FIELDS.provider],
     hasBack: false,
     lockedAfterSubmit: true,
+    nextLabel: 'Next',
     path: PATHS.setupProvider,
     title: 'How would you like to get paid?',
   },
@@ -82,6 +92,7 @@ export const SCREENS: Record<ScreenId, Screen> = {
     fields: [],
     hasBack: true,
     lockedAfterSubmit: true,
+    nextLabel: 'Submit application',
     path: PATHS.setupReview,
     title: 'Review & submit',
   },
