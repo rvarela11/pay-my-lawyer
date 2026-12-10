@@ -52,22 +52,24 @@ export const ReviewScreen = () => {
         <ReviewPerson email={values.email} person={values} />
       </ReviewSection>
       <ReviewSection title='Beneficial owners'>
-        {values.owners.length > 0 && (
-          <Stack
-            className={styles.owners}
-            component='ul'
-            role='list'
-            spacing={3}
-            useFlexGap
-          >
-            {values.owners.map((owner) => (
-              <li key={owner.id} className={styles.owner}>
-                <ReviewPerson person={owner} />
-              </li>
-            ))}
-          </Stack>
-        )}
-        <OwnershipSplit rows={toOwnerRows(values, values.owners)} />
+        <Stack spacing={3} useFlexGap>
+          {values.owners.length > 0 && (
+            <Stack
+              className={styles.owners}
+              component='ul'
+              role='list'
+              spacing={3}
+              useFlexGap
+            >
+              {values.owners.map((owner) => (
+                <li key={owner.id} className={styles.owner}>
+                  <ReviewPerson person={owner} />
+                </li>
+              ))}
+            </Stack>
+          )}
+          <OwnershipSplit rows={toOwnerRows(values, values.owners)} />
+        </Stack>
       </ReviewSection>
     </Stack>
   );
