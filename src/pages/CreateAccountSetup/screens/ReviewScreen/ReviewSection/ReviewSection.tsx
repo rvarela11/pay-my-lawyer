@@ -5,6 +5,8 @@ import styles from './ReviewSection.module.css';
 
 type Props = {
   children: ReactNode;
+  // While the application is sending, Edit can't open another screen.
+  disabled: boolean;
   // The screen these answers came from, opened by Edit.
   editTo: string;
   title: string;
@@ -12,7 +14,7 @@ type Props = {
 
 // One screen's answers on Review, in an outlined card under that screen's name, with an Edit link
 // back to it. Its name starts with the visible word, so voice control works ("Edit about you", WCAG 2.5.3).
-export const ReviewSection = ({ children, editTo, title }: Props) => {
+export const ReviewSection = ({ children, disabled, editTo, title }: Props) => {
   const id = useId();
 
   return (
@@ -31,6 +33,7 @@ export const ReviewSection = ({ children, editTo, title }: Props) => {
             aria-label={`Edit ${title.toLowerCase()}`}
             className={styles.edit}
             component={RouterLink}
+            disabled={disabled}
             to={editTo}
           >
             Edit

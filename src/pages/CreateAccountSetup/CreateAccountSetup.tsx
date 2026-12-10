@@ -1,7 +1,8 @@
-import { Button, Stack, Typography } from '@mui/material';
+import { Alert, Button, Stack, Typography } from '@mui/material';
 import {
   type MouseEvent,
   type SubmitEvent,
+  useEffect,
   useLayoutEffect,
   useRef,
 } from 'react';
@@ -22,6 +23,7 @@ import { getScreenByPath, getStagePosition, SCREENS, STAGES } from './steps.ts';
 export const CreateAccountSetup = () => {
   const { pathname } = useLocation();
   const screen = getScreenByPath(pathname);
+  const alertRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const shownScreen = useRef<ScreenId | null>(null);
 
@@ -29,17 +31,26 @@ export const CreateAccountSetup = () => {
   const progress = useSetupProgress();
   const { furthest, provider } = progress;
   const {
+    canGoBack,
     goBack,
     goNext,
     handleStartOver,
     handleStartOverCancel,
     isReachable,
     isStartOverOpen,
+    isSubmitting,
     returnsToReview,
+    submitError,
   } = useWizardNavigation({ forms, progress, screen });
 
   const form = forms.getForm(screen, provider);
   const position = screen ? getStagePosition(provider, screen) : null;
+  const isReview = screen === SCREEN_IDS.review;
+  const nextLabel = isReview
+    ? 'Submit application'
+    : returnsToReview
+      ? 'Back to review'
+      : 'Next';
   // The second click of a double-click (detail 2) would skip the screen that just opened.
   const handleNextClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (event.detail > 1) {
@@ -67,6 +78,15 @@ export const CreateAccountSetup = () => {
 
     shownScreen.current = screen;
   }, [isReachable, screen]);
+
+  // The loading button is disabled while sending, which drops focus to <body>. After a failed submit,
+  // move focus to the alert so keyboard and screen reader users hear it (WCAG 2.4.3). An effect, because
+  // the alert only renders once the error is set.
+  useEffect(() => {
+    if (submitError) {
+      alertRef.current?.focus();
+    }
+  }, [submitError]);
 
   if (!screen || !isReachable) {
     return <Navigate replace to={SCREENS[furthest].path} />;
@@ -108,9 +128,27 @@ export const CreateAccountSetup = () => {
             spacing={4}
             useFlexGap
           >
-            <Outlet context={{ provider } satisfies SetupContext} />
+            <Outlet
+              context={{ isSubmitting, provider } satisfies SetupContext}
+            />
+            {isReview && (
+              <Stack spacing={2} useFlexGap>
+                {submitError && (
+                  <Alert ref={alertRef} severity='error' tabIndex={-1}>
+                    {submitError}
+                  </Alert>
+                )}
+                <Typography
+                  className={styles.statement}
+                  component='p'
+                  variant='body2'
+                >
+                  By submitting, you confirm these answers are correct.
+                </Typography>
+              </Stack>
+            )}
             <Stack direction='row' spacing={2} useFlexGap>
-              {screen !== SCREEN_IDS.provider && (
+              {canGoBack && !isSubmitting && (
                 <Button onClick={goBack} size='large' variant='outlined'>
                   Back
                 </Button>
@@ -118,12 +156,14 @@ export const CreateAccountSetup = () => {
               {screen !== SCREEN_IDS.portal && (
                 <Button
                   className={styles.next}
+                  loading={isReview && isSubmitting}
+                  loadingPosition='start'
                   onClick={handleNextClick}
                   size='large'
                   type='submit'
                   variant='contained'
                 >
-                  {returnsToReview ? 'Back to review' : 'Next'}
+                  {nextLabel}
                 </Button>
               )}
             </Stack>

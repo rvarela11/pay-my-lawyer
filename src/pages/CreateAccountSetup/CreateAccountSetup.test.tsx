@@ -12,6 +12,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PATHS } from '@/routes/paths.ts';
 import { CREATE_ACCOUNT_SETUP_ROUTE } from './createAccountSetupRoute.tsx';
+import { DELAY_MS } from './data/submitApplication.ts';
 import { PROVIDER_IDS, SCREEN_IDS } from './ids.ts';
 // The About you screens load on demand. Importing them here loads their code before any test
 // runs, so the first test to reach one doesn't wait on that load.
@@ -19,7 +20,7 @@ import './screens/providers/dwolla/DwollaAboutScreen/DwollaAboutScreen.tsx';
 import './screens/providers/dwolla/DwollaOwnersScreen/DwollaOwnersScreen.tsx';
 import './screens/providers/usio/UsioAboutScreen/UsioAboutScreen.tsx';
 import './screens/providers/usio/UsioOwnersScreen/UsioOwnersScreen.tsx';
-import { STAGES } from './steps.ts';
+import { getScreenOrder, SCREENS, STAGES } from './steps.ts';
 
 const PROVIDER_HEADING = 'How would you like to get paid?';
 
@@ -49,6 +50,23 @@ const detailValues = (label: string) =>
 
 const clickNext = (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole('button', { name: 'Next' }));
+
+// Next, or Submit application on Review: the button that moves on from any screen.
+const clickForward = async (user: ReturnType<typeof userEvent.setup>) => {
+  const button = screen.getByRole('button', {
+    name: /^(Next|Submit application)$/,
+  });
+  const isSubmit = button.textContent === 'Submit application';
+
+  await user.click(button);
+
+  if (isSubmit) {
+    await sendApplication();
+  }
+};
+
+// Runs out the fake backend's delay, so a submit resolves without waiting in real time.
+const sendApplication = () => act(() => vi.advanceTimersByTimeAsync(DELAY_MS));
 
 const clickBack = (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole('button', { name: 'Back' }));
@@ -287,7 +305,7 @@ describe('CreateAccountSetup', () => {
       'Bank account',
       'Portal',
     ]) {
-      await clickNext(user);
+      await clickForward(user);
       expect(await heading(name)).toBeInTheDocument();
     }
 
@@ -1207,6 +1225,11 @@ describe('CreateAccountSetup', () => {
     ['Usio', PROVIDER_IDS.usio],
     ['Dwolla', PROVIDER_IDS.dwolla],
   ] as const)('%s review', (provider, providerId) => {
+    // The screen Submit application opens: Agreement for Usio, Bank account for Dwolla.
+    const order = getScreenOrder(providerId);
+    const afterReview =
+      SCREENS[order[order.indexOf(SCREEN_IDS.review) + 1]].title;
+
     // Whether this provider's path has the ID documents step before Review.
     const hasIdStep = STAGES[providerId].some((stage) =>
       stage.screens.includes(SCREEN_IDS.ids),
@@ -1354,6 +1377,102 @@ describe('CreateAccountSetup', () => {
       ).toBeInTheDocument();
     });
 
+    it('states what submitting means', async () => {
+      await toReview();
+
+      expect(
+        screen.getByText(
+          'By submitting, you confirm these answers are correct.',
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('submits and locks the answers', async () => {
+      const { router, user } = await toReview();
+
+      await user.click(
+        screen.getByRole('button', { name: 'Submit application' }),
+      );
+
+      expect(
+        screen.getByRole('button', { name: /Submit application/ }),
+      ).toBeDisabled();
+      await sendApplication();
+      expect(await heading(afterReview)).toHaveFocus();
+      expect(
+        screen.queryByRole('button', { name: 'Back' }),
+      ).not.toBeInTheDocument();
+
+      await act(() => router.navigate(PATHS.setupReview));
+
+      expect(await heading(afterReview)).toBeInTheDocument();
+      expect(
+        screen.queryByRole('heading', { name: 'Review & submit' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('shows an error and keeps the answers when sending fails', async () => {
+      const { user } = await toReview();
+
+      await user.click(screen.getByRole('link', { name: 'Edit about you' }));
+      await heading('About you');
+      await user.clear(screen.getByLabelText('Email'));
+      await paste(user, 'Email', 'error@example.com');
+      await user.click(screen.getByRole('button', { name: 'Back to review' }));
+      await heading('Review & submit');
+      await user.click(
+        screen.getByRole('button', { name: 'Submit application' }),
+      );
+      await sendApplication();
+
+      const alert = await screen.findByRole('alert');
+
+      expect(alert).toHaveTextContent(
+        'We could not submit your application. Try again later.',
+      );
+      expect(alert).toHaveFocus();
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Review & submit' }),
+      ).toBeInTheDocument();
+    });
+
+    it('clears a failed submit once you edit and come back', async () => {
+      const { user } = await toReview();
+
+      await user.click(screen.getByRole('link', { name: 'Edit about you' }));
+      await heading('About you');
+      await user.clear(screen.getByLabelText('Email'));
+      await paste(user, 'Email', 'error@example.com');
+      await user.click(screen.getByRole('button', { name: 'Back to review' }));
+      await heading('Review & submit');
+      await user.click(
+        screen.getByRole('button', { name: 'Submit application' }),
+      );
+      await sendApplication();
+      await screen.findByRole('alert');
+      await user.click(screen.getByRole('link', { name: 'Edit about you' }));
+      await heading('About you');
+      await user.click(screen.getByRole('button', { name: 'Back to review' }));
+      await heading('Review & submit');
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('closes Back and Edit while sending', async () => {
+      const { user } = await toReview();
+
+      await user.click(
+        screen.getByRole('button', { name: 'Submit application' }),
+      );
+
+      expect(
+        screen.queryByRole('button', { name: 'Back' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: 'Edit about you' }),
+      ).toHaveAttribute('aria-disabled', 'true');
+    });
+
     it('shows the business details with only the last four EIN digits', async () => {
       await toReview();
       const business = section('Business details');
@@ -1478,7 +1597,7 @@ describe('CreateAccountSetup', () => {
           await fillAbout(user);
         }
 
-        await clickNext(user);
+        await clickForward(user);
         await waitFor(() =>
           expect(title()).not.toHaveTextContent(current ?? ''),
         );
