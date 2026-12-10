@@ -9,12 +9,15 @@ export const PROVIDER_IDS = {
 export type Provider = (typeof PROVIDER_IDS)[keyof typeof PROVIDER_IDS];
 
 export const SCREEN_IDS = {
+  about: 'about',
   agreement: 'agreement',
   bankAccount: 'bankAccount',
+  business: 'business',
   dwollaAbout: 'dwollaAbout',
   dwollaBusiness: 'dwollaBusiness',
   dwollaOwners: 'dwollaOwners',
   ids: 'ids',
+  owners: 'owners',
   portal: 'portal',
   provider: 'provider',
   review: 'review',

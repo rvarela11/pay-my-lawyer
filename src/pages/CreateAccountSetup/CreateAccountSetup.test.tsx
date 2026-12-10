@@ -14,13 +14,11 @@ import { PATHS } from '@/routes/paths.ts';
 import { CREATE_ACCOUNT_SETUP_ROUTE } from './createAccountSetupRoute.tsx';
 import { DELAY_MS } from './data/submitApplication.ts';
 import { PROVIDER_IDS, SCREEN_IDS } from './ids.ts';
-// The About you screens load on demand. Importing them here loads their code before any test
-// runs, so the first test to reach one doesn't wait on that load.
-import './screens/providers/dwolla/DwollaAboutScreen/DwollaAboutScreen.tsx';
-import './screens/providers/dwolla/DwollaOwnersScreen/DwollaOwnersScreen.tsx';
-import './screens/providers/usio/UsioAboutScreen/UsioAboutScreen.tsx';
-import './screens/providers/usio/UsioOwnersScreen/UsioOwnersScreen.tsx';
-import { getScreenOrder, SCREENS, STAGES } from './steps.ts';
+// The About you and Beneficial owners screens load on demand. Importing them here loads their code
+// before any test runs, so the first test to reach one doesn't wait on that load.
+import './screens/AboutScreen/AboutScreen.tsx';
+import './screens/OwnersScreen/OwnersScreen.tsx';
+import { getScreenOrder, SCREENS } from './steps.ts';
 
 const PROVIDER_HEADING = 'How would you like to get paid?';
 
@@ -300,7 +298,6 @@ describe('CreateAccountSetup', () => {
 
     for (const name of [
       'Beneficial owners',
-      'ID documents',
       'Review & submit',
       'Bank account',
       'Portal',
@@ -752,27 +749,6 @@ describe('CreateAccountSetup', () => {
       expect(await heading(nextHeading)).toBeInTheDocument();
     });
 
-    it("keeps each provider's answers", async () => {
-      const { router, user } = await toAbout();
-      const other = provider === 'Usio' ? 'Dwolla' : 'Usio';
-
-      await act(() => router.navigate(-1));
-      await heading('Business details');
-      await act(() => router.navigate(-1));
-      await chooseProvider(user, other);
-      await heading('Business details');
-
-      expect(screen.getByLabelText('Legal business name')).toHaveValue('');
-
-      await act(() => router.navigate(-1));
-      await chooseProvider(user, provider);
-      await heading('Business details');
-
-      expect(screen.getByLabelText('Legal business name')).toHaveValue(
-        'Demo Law PLLC',
-      );
-    });
-
     it('start over clears every new field', async () => {
       const { user } = await toAbout();
 
@@ -802,7 +778,7 @@ describe('CreateAccountSetup', () => {
 
   describe.each([
     ['Usio', 'Review & submit'],
-    ['Dwolla', 'ID documents'],
+    ['Dwolla', 'Review & submit'],
   ])('%s beneficial owners', (provider, nextHeading) => {
     // Walks to the owners screen with the applicant owning 60%.
     const toOwners = async () => {
@@ -1162,40 +1138,6 @@ describe('CreateAccountSetup', () => {
       expect(await heading('About you')).toBeInTheDocument();
     });
 
-    it("keeps each provider's owners apart", async () => {
-      const { router, user } = await toOwners();
-      const other = provider === 'Usio' ? 'Dwolla' : 'Usio';
-      const toProviderChoice = async () => {
-        await act(() => router.navigate(-1));
-        await heading('About you');
-        await act(() => router.navigate(-1));
-        await heading('Business details');
-        await act(() => router.navigate(-1));
-      };
-
-      await addOwner(user, '40');
-      await toProviderChoice();
-      await chooseProvider(user, other);
-      await heading('Business details');
-      await fillBusiness(user);
-      await clickNext(user);
-      await fillAbout(user, '60');
-      await clickNext(user);
-      await heading('Beneficial owners');
-
-      expect(screen.queryByText('Ben Ortiz')).not.toBeInTheDocument();
-
-      await toProviderChoice();
-      await chooseProvider(user, provider);
-      await heading('Business details');
-      await clickNext(user);
-      await heading('About you');
-      await clickNext(user);
-      await heading('Beneficial owners');
-
-      expect(screen.getByText('Ben Ortiz')).toBeInTheDocument();
-    });
-
     it('start over clears owners', async () => {
       const { user } = await toOwners();
 
@@ -1230,11 +1172,6 @@ describe('CreateAccountSetup', () => {
     const afterReview =
       SCREENS[order[order.indexOf(SCREEN_IDS.review) + 1]].title;
 
-    // Whether this provider's path has the ID documents step before Review.
-    const hasIdStep = STAGES[providerId].some((stage) =>
-      stage.screens.includes(SCREEN_IDS.ids),
-    );
-
     // Walks to Review & submit, adding owners on the way.
     const toReview = async (
       owners: { barNumber?: string; ownership: string }[] = [],
@@ -1258,11 +1195,6 @@ describe('CreateAccountSetup', () => {
       }
 
       await clickNext(wizard.user);
-
-      if (hasIdStep) {
-        await heading('ID documents');
-        await clickNext(wizard.user);
-      }
 
       await heading('Review & submit');
 
@@ -1621,7 +1553,8 @@ describe('CreateAccountSetup', () => {
       ['Usio', 'Beneficial owners', 'Step 2 of 5'],
       ['Usio', 'Review & submit', 'Step 3 of 5'],
       ['Dwolla', 'About you', 'Step 1 of 5'],
-      ['Dwolla', 'ID documents', 'Step 2 of 5'],
+      ['Dwolla', 'Beneficial owners', 'Step 2 of 5'],
+      ['Dwolla', 'Review & submit', 'Step 3 of 5'],
       ['Dwolla', 'Portal', 'Step 5 of 5'],
     ])('%s on %s shows "%s"', async (provider, target, text) => {
       const { user } = renderWizard();
@@ -1640,7 +1573,7 @@ describe('CreateAccountSetup', () => {
   });
 
   describe('navigation guard', () => {
-    it.each([PATHS.setupUsioBusiness, PATHS.setupReview])(
+    it.each([PATHS.setupBusiness, PATHS.setupReview])(
       'opens %s on the provider choice',
       async (path) => {
         renderWizard(path);
@@ -1669,17 +1602,6 @@ describe('CreateAccountSetup', () => {
       await act(() => router.navigate(PATHS.setupReview));
 
       expect(await heading('Business details')).toBeInTheDocument();
-    });
-
-    it("redirects the other provider's screens", async () => {
-      const { router, user } = renderWizard();
-
-      await chooseProvider(user, 'Usio');
-      await heading('Business details');
-      await act(() => router.navigate(PATHS.setupDwollaBusiness));
-
-      expect(await heading('Business details')).toBeInTheDocument();
-      expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
     });
 
     it('redirects a screen that is not on the chosen path', async () => {
@@ -1722,7 +1644,7 @@ describe('CreateAccountSetup', () => {
       await act(() => router.navigate(-1));
       await chooseProvider(user, 'Dwolla');
       await heading('Business details');
-      await act(() => router.navigate(PATHS.setupDwollaOwners));
+      await act(() => router.navigate(PATHS.setupOwners));
 
       expect(await heading('Business details')).toBeInTheDocument();
     });

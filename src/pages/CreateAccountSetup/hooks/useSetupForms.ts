@@ -6,18 +6,13 @@ import {
   type UseFormReturn,
 } from 'react-hook-form';
 import type { AnyObjectSchema } from 'yup';
+import { SCREEN_IDS, type ScreenId } from '../ids.ts';
 import {
-  PROVIDER_IDS,
-  type Provider,
-  SCREEN_IDS,
-  type ScreenId,
-} from '../ids.ts';
-import {
-  type FormProviderId,
-  hasProviderForm,
-  PROVIDER_SCHEMAS,
-} from '../screens/providers/schemas.ts';
-import { type ProviderValues, providerSchema } from '../validation.ts';
+  type ProviderValues,
+  providerSchema,
+  type SetupValues,
+  setupSchema,
+} from '../validation.ts';
 
 const FORM_OPTIONS = { mode: 'onTouched', reValidateMode: 'onChange' } as const;
 
@@ -29,47 +24,35 @@ const formOptions = <Values extends FieldValues>(
   resolver: yupResolver(schema),
 });
 
-// One form for the provider choice and one per provider, so providers never share a field.
-// They live in the layout, so each provider's answers survive switching back and forth.
-// React's rules of hooks need one useForm call per provider; everything else is a lookup.
+// One form for the provider choice and one for the answers every payment path shares. They live in
+// the layout, so answers survive moving between screens.
 export const useSetupForms = () => {
   const providerForm = useForm<ProviderValues>(
     formOptions<ProviderValues>(providerSchema),
   );
-  const providerForms: Record<FormProviderId, UseFormReturn<FieldValues>> = {
-    [PROVIDER_IDS.dwolla]: useForm(formOptions(PROVIDER_SCHEMAS.dwolla)),
-    [PROVIDER_IDS.usio]: useForm(formOptions(PROVIDER_SCHEMAS.usio)),
-  };
+  const setupForm = useForm<SetupValues>(formOptions<SetupValues>(setupSchema));
 
-  // The provider screen uses the choice form; later screens use the chosen provider's form.
-  const getForm = (
-    screen: ScreenId | null,
-    provider: Provider | null,
-  ): UseFormReturn<FieldValues> =>
-    screen !== SCREEN_IDS.provider && hasProviderForm(provider)
-      ? providerForms[provider]
-      : (providerForm as unknown as UseFormReturn<FieldValues>);
+  // The provider screen uses the choice form; every later screen uses the setup form.
+  const getForm = (screen: ScreenId | null): UseFormReturn<FieldValues> =>
+    // UseFormReturn is invariant in its values type, so a typed form can't be returned as the
+    // FieldValues form the layout and Next share without widening it.
+    (screen === SCREEN_IDS.provider
+      ? providerForm
+      : setupForm) as unknown as UseFormReturn<FieldValues>;
 
-  // Whether the provider's own form has anything typed in it, compared with its empty defaults.
-  const hasAnswers = (provider: Provider | null) => {
-    if (!hasProviderForm(provider)) {
-      return false;
-    }
-
-    const defaults: FieldValues = PROVIDER_SCHEMAS[provider].getDefault();
+  // Whether anything has been typed in the setup form, compared with its empty defaults.
+  const hasAnswers = () => {
+    const defaults: FieldValues = setupSchema.getDefault();
 
     // A list (owners) starts empty but is a new array each time, so it counts once it has items.
-    return Object.entries(providerForms[provider].getValues()).some(
-      ([name, value]) =>
-        Array.isArray(value) ? value.length > 0 : value !== defaults[name],
+    return Object.entries(setupForm.getValues()).some(([name, value]) =>
+      Array.isArray(value) ? value.length > 0 : value !== defaults[name],
     );
   };
 
   const resetAll = () => {
     providerForm.reset(providerSchema.getDefault());
-    (Object.keys(providerForms) as FormProviderId[]).forEach((id) => {
-      providerForms[id].reset(PROVIDER_SCHEMAS[id].getDefault());
-    });
+    setupForm.reset(setupSchema.getDefault());
   };
 
   return { getForm, hasAnswers, providerForm, resetAll };

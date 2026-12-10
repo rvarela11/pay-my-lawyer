@@ -41,7 +41,7 @@ export const CreateAccountSetup = () => {
     submitError,
   } = useWizardNavigation({ forms, progress, screen });
 
-  const form = forms.getForm(screen, provider);
+  const form = forms.getForm(screen);
   const position = screen ? getStagePosition(provider, screen) : null;
   const isReview = screen === SCREEN_IDS.review;
   const nextLabel = isReview
@@ -118,9 +118,7 @@ export const CreateAccountSetup = () => {
             useFlexGap
           >
             <Outlet
-              context={
-                { isSubmitting, provider, submitError } satisfies SetupContext
-              }
+              context={{ isSubmitting, submitError } satisfies SetupContext}
             />
             <Stack direction='row' spacing={2} useFlexGap>
               {canGoBack && !isSubmitting && (
