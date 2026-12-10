@@ -23,7 +23,7 @@ import {
   STATE_RULE,
   WEBSITE_RULE,
   ZIP_RULE,
-} from './screens/providers/rules.ts';
+} from './rules.ts';
 
 const PROVIDER_REQUIRED_MESSAGE = 'Choose how you want to get paid';
 

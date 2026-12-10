@@ -12,7 +12,7 @@ import {
   SSN_RULE,
   STATE_RULE,
   ZIP_RULE,
-} from '@/pages/CreateAccountSetup/screens/providers/rules.ts';
+} from '@/pages/CreateAccountSetup/rules.ts';
 import { OWNER_FIELDS } from './fields.ts';
 
 // One beneficial owner other than the applicant. The dialog passes `remaining` (the % nobody
