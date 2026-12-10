@@ -99,11 +99,11 @@ export const OwnerDialog = ({
               />
               <FormTextField
                 autoComplete='off'
-                label='Bar Card number'
+                label='Bar Card number (optional)'
                 name={OWNER_FIELDS.barNumber}
               />
-              <DateOfBirthField name={OWNER_FIELDS.dateOfBirth} />
               <OwnershipField name={OWNER_FIELDS.ownership} />
+              <DateOfBirthField name={OWNER_FIELDS.dateOfBirth} />
               <SsnField name={OWNER_FIELDS.ssn} />
               <FormGridFullRow>
                 <FormTextField

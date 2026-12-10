@@ -144,7 +144,7 @@ const fillOwner = async (
   await paste(user, 'Job title', 'Partner');
 
   if (barNumber) {
-    await paste(user, 'Bar Card number', barNumber);
+    await paste(user, 'Bar Card number (optional)', barNumber);
   }
 
   await typeDate(user, '02031979');
@@ -818,13 +818,15 @@ describe('CreateAccountSetup', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('starts Add owner with an empty bar number', async () => {
+    it('starts Add owner with an empty, optional bar number', async () => {
       const { user } = await toOwners();
 
       await user.click(screen.getByRole('button', { name: 'Add owner' }));
       const dialog = await screen.findByRole('dialog', { name: 'Add owner' });
 
-      expect(within(dialog).getByLabelText('Bar Card number')).toHaveValue('');
+      expect(
+        within(dialog).getByLabelText('Bar Card number (optional)'),
+      ).toHaveValue('');
     });
 
     it("leaves an owner's bar number blank", async () => {
@@ -862,7 +864,7 @@ describe('CreateAccountSetup', () => {
       await user.click(within(dialog).getByRole('button', { name: 'Save' }));
 
       expect(
-        within(dialog).getByLabelText('Bar Card number'),
+        within(dialog).getByLabelText('Bar Card number (optional)'),
       ).toHaveAccessibleDescription('Enter text or leave this field empty');
     });
 
