@@ -1,0 +1,12 @@
+/* Every line in Beneficial owners has 24px on both sides: between owners, padding-top below the line and the
+   list's 24px gap above it; under the last owner, padding-bottom above the line and the 24px gap to the split. */
+.owner + .owner {
+  border-top: 1px solid var(--mui-palette-divider);
+  padding-top: calc(var(--mui-spacing) * 3);
+}
+
+/* ul in the selector: the theme's list reset (ul[role='list']) sets padding: 0 and would win over a bare class. */
+ul.owners {
+  border-bottom: 1px solid var(--mui-palette-divider);
+  padding-bottom: calc(var(--mui-spacing) * 3);
+}

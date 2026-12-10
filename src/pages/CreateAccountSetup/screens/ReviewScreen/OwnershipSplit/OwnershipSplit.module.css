@@ -1,0 +1,25 @@
+.line {
+  justify-content: space-between;
+}
+
+.list {
+  margin: 0;
+}
+
+/* A long name wraps instead of pushing the percentage out. */
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.percent {
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+/* A 2px ink rule above the sum, like the owners screen's total. */
+.total {
+  border-top: 2px solid var(--mui-palette-primary-main);
+  margin-top: calc(var(--mui-spacing) / 2);
+  padding-top: calc(var(--mui-spacing) * 1.5);
+}

@@ -1,5 +1,5 @@
 import dayjs, { type Dayjs } from 'dayjs';
-import { mixed, string } from 'yup';
+import { mixed, string, type TestContext } from 'yup';
 import { BUSINESS_TYPES } from '@/pages/CreateAccountSetup/components/form/BusinessTypeSelect/businessTypes.ts';
 import { US_STATES } from '@/pages/CreateAccountSetup/components/form/StateSelect/usStates.ts';
 
@@ -12,9 +12,18 @@ import { US_STATES } from '@/pages/CreateAccountSetup/components/form/StateSelec
 const atLeast = (min: number) => `Enter at least ${min} characters`;
 const atMost = (max: number) => `Enter ${max} characters or fewer`;
 
+// Optional fields accept nothing or real text, never spaces alone. Tests see the value after .trim(),
+// which turns "   " into "", so this reads what was typed.
+const notOnlySpaces = (_value: unknown, { originalValue }: TestContext) =>
+  typeof originalValue !== 'string' ||
+  originalValue === '' ||
+  originalValue.trim() !== '';
+const ONLY_SPACES = 'Enter text or leave this field empty';
+
 export const ADDRESS_LINE_2_RULE = string()
   .trim()
   .default('')
+  .test('spaces', ONLY_SPACES, notOnlySpaces)
   .max(50, atMost(50));
 
 export const BAR_NUMBER_RULE = string()
@@ -46,6 +55,7 @@ export const CITY_RULE = string()
 export const DBA_RULE = string()
   .trim()
   .default('')
+  .test('spaces', ONLY_SPACES, notOnlySpaces)
   .test('min', atLeast(2), (value) => !value || value.length >= 2)
   .max(50, atMost(50));
 
@@ -112,6 +122,7 @@ export const LEGAL_BUSINESS_NAME_RULE = string()
 export const OPTIONAL_BAR_NUMBER_RULE = string()
   .trim()
   .default('')
+  .test('spaces', ONLY_SPACES, notOnlySpaces)
   .max(40, atMost(40));
 
 export const OWNERSHIP_RULE = string()
@@ -151,6 +162,7 @@ export const STATE_RULE = string()
 
 export const WEBSITE_RULE = string()
   .default('')
+  .test('spaces', ONLY_SPACES, notOnlySpaces)
   .max(50, atMost(50))
   .test(
     'website',

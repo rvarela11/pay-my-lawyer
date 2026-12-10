@@ -1,0 +1,20 @@
+.term {
+  color: var(--mui-palette-text-secondary);
+}
+
+/* Addresses come in as lines joined with \n; a long value without spaces still wraps at 320px. */
+.value {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+/* Just wide enough for the longest label ("Legal business name"), so values sit close to their labels. */
+@media (min-width: 600px) {
+  .term {
+    flex-shrink: 0;
+    padding-top: 2px;
+    width: 11rem;
+  }
+}

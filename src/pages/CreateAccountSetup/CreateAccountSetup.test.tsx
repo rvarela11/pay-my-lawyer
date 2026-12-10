@@ -12,12 +12,14 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PATHS } from '@/routes/paths.ts';
 import { CREATE_ACCOUNT_SETUP_ROUTE } from './createAccountSetupRoute.tsx';
+import { PROVIDER_IDS, SCREEN_IDS } from './ids.ts';
 // The About you screens load on demand. Importing them here loads their code before any test
 // runs, so the first test to reach one doesn't wait on that load.
 import './screens/providers/dwolla/DwollaAboutScreen/DwollaAboutScreen.tsx';
 import './screens/providers/dwolla/DwollaOwnersScreen/DwollaOwnersScreen.tsx';
 import './screens/providers/usio/UsioAboutScreen/UsioAboutScreen.tsx';
 import './screens/providers/usio/UsioOwnersScreen/UsioOwnersScreen.tsx';
+import { STAGES } from './steps.ts';
 
 const PROVIDER_HEADING = 'How would you like to get paid?';
 
@@ -129,6 +131,46 @@ const chooseProvider = async (
   await heading(PROVIDER_HEADING);
   await user.click(screen.getByRole('radio', { name: label }));
   await clickNext(user);
+};
+
+// Fills every field in the owner dialog.
+const fillOwner = async (
+  user: ReturnType<typeof userEvent.setup>,
+  ownership: string,
+  barNumber = '67890',
+) => {
+  await paste(user, 'First name', 'Ben');
+  await paste(user, 'Last name', 'Ortiz');
+  await paste(user, 'Job title', 'Partner');
+
+  if (barNumber) {
+    await paste(user, 'Bar Card number', barNumber);
+  }
+
+  await typeDate(user, '02031979');
+  await paste(user, 'Ownership (%)', ownership);
+  await paste(user, 'SSN', '987654321');
+  await paste(user, 'Home address', '3 Elm St');
+  await paste(user, 'City', 'Austin');
+  await choose(user, 'State', 'Texas');
+  await paste(user, 'ZIP code', '78703');
+};
+
+const closed = () =>
+  waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+// Adds an owner through the dialog and waits for it to close.
+const addOwner = async (
+  user: ReturnType<typeof userEvent.setup>,
+  ownership: string,
+  barNumber?: string,
+) => {
+  await user.click(screen.getByRole('button', { name: 'Add owner' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Add owner' });
+
+  await fillOwner(user, ownership, barNumber);
+  await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+  await closed();
 };
 
 describe('CreateAccountSetup', () => {
@@ -337,6 +379,33 @@ describe('CreateAccountSetup', () => {
       await user.tab();
 
       expect(screen.getByLabelText(label)).toHaveAccessibleDescription(message);
+    });
+
+    it('rejects optional fields that are only spaces', async () => {
+      const { user } = await toBusiness();
+      const labels = [
+        'Doing business as (optional)',
+        'Website (optional)',
+        'Address 2 (optional)',
+      ];
+
+      await fillBusiness(user);
+
+      for (const label of labels) {
+        await paste(user, label, '   ');
+      }
+
+      await clickNext(user);
+
+      for (const label of labels) {
+        expect(screen.getByLabelText(label)).toHaveAccessibleDescription(
+          'Enter text or leave this field empty',
+        );
+      }
+
+      expect(
+        screen.getByRole('heading', { name: 'Business details' }),
+      ).toBeInTheDocument();
     });
 
     it('formats the phone and EIN as you type', async () => {
@@ -732,46 +801,6 @@ describe('CreateAccountSetup', () => {
       return wizard;
     };
 
-    const fillOwner = async (
-      user: ReturnType<typeof userEvent.setup>,
-      ownership: string,
-      barNumber = '67890',
-    ) => {
-      await paste(user, 'First name', 'Ben');
-      await paste(user, 'Last name', 'Ortiz');
-      await paste(user, 'Job title', 'Partner');
-
-      if (barNumber) {
-        await paste(user, 'Bar Card number', barNumber);
-      }
-
-      await typeDate(user, '02031979');
-      await paste(user, 'Ownership (%)', ownership);
-      await paste(user, 'SSN', '987654321');
-      await paste(user, 'Home address', '3 Elm St');
-      await paste(user, 'City', 'Austin');
-      await choose(user, 'State', 'Texas');
-      await paste(user, 'ZIP code', '78703');
-    };
-
-    const closed = () =>
-      waitFor(() =>
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
-      );
-
-    const addOwner = async (
-      user: ReturnType<typeof userEvent.setup>,
-      ownership: string,
-      barNumber?: string,
-    ) => {
-      await user.click(screen.getByRole('button', { name: 'Add owner' }));
-      const dialog = await screen.findByRole('dialog', { name: 'Add owner' });
-
-      await fillOwner(user, ownership, barNumber);
-      await user.click(within(dialog).getByRole('button', { name: 'Save' }));
-      await closed();
-    };
-
     it('shows you from About you', async () => {
       await toOwners();
 
@@ -821,6 +850,20 @@ describe('CreateAccountSetup', () => {
         screen.queryByRole('button', { name: 'Add owner' }),
       ).not.toBeInTheDocument();
       expect(screen.queryByText(/987/)).not.toBeInTheDocument();
+    });
+
+    it("rejects an owner's Bar Card number of only spaces", async () => {
+      const { user } = await toOwners();
+
+      await user.click(screen.getByRole('button', { name: 'Add owner' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Add owner' });
+
+      await fillOwner(user, '40', '   ');
+      await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+      expect(
+        within(dialog).getByLabelText('Bar Card number'),
+      ).toHaveAccessibleDescription('Enter text or leave this field empty');
     });
 
     it('saves an owner with Enter without leaving the screen', async () => {
@@ -1149,6 +1192,166 @@ describe('CreateAccountSetup', () => {
 
       expect(screen.queryByText('Ben Ortiz')).not.toBeInTheDocument();
       expect(detailValues('Total')).toEqual(['60%']);
+    });
+  });
+
+  describe.each([
+    ['Usio', PROVIDER_IDS.usio],
+    ['Dwolla', PROVIDER_IDS.dwolla],
+  ] as const)('%s review', (provider, providerId) => {
+    // Whether this provider's path has the ID documents step before Review.
+    const hasIdStep = STAGES[providerId].some((stage) =>
+      stage.screens.includes(SCREEN_IDS.ids),
+    );
+
+    // Walks to Review & submit, adding owners on the way.
+    const toReview = async (
+      owners: { barNumber?: string; ownership: string }[] = [],
+    ) => {
+      const wizard = renderWizard();
+      const total = owners.reduce(
+        (sum, owner) => sum + Number(owner.ownership),
+        0,
+      );
+
+      await chooseProvider(wizard.user, provider);
+      await heading('Business details');
+      await fillBusiness(wizard.user);
+      await clickNext(wizard.user);
+      await fillAbout(wizard.user, String(100 - total));
+      await clickNext(wizard.user);
+      await heading('Beneficial owners');
+
+      for (const owner of owners) {
+        await addOwner(wizard.user, owner.ownership, owner.barNumber);
+      }
+
+      await clickNext(wizard.user);
+
+      if (hasIdStep) {
+        await heading('ID documents');
+        await clickNext(wizard.user);
+      }
+
+      await heading('Review & submit');
+
+      return wizard;
+    };
+
+    const section = (name: string) => screen.getByRole('region', { name });
+
+    // The <dd> next to a label in a section.
+    const valueOf = (container: HTMLElement, label: string) => {
+      const value = within(container).getByText(label, {
+        selector: 'dt',
+      }).nextElementSibling;
+
+      if (!(value instanceof HTMLElement)) {
+        throw new Error(`No value for ${label}`);
+      }
+
+      return value;
+    };
+
+    it('shows the business details with only the last four EIN digits', async () => {
+      await toReview();
+      const business = section('Business details');
+
+      expect(valueOf(business, 'Business type')).toHaveTextContent('PLLC');
+      expect(valueOf(business, 'Legal business name')).toHaveTextContent(
+        'Demo Law PLLC',
+      );
+      expect(
+        within(valueOf(business, 'EIN')).getByText('••-•••6789'),
+      ).toBeInTheDocument();
+      expect(
+        within(valueOf(business, 'EIN')).getByText('ending in 6789'),
+      ).toBeInTheDocument();
+      expect(valueOf(business, 'Address')).toHaveTextContent(
+        '1 Main St Austin, TX 78701',
+      );
+      expect(valueOf(business, 'Phone')).toHaveTextContent('(555) 123-4567');
+      expect(within(business).queryByText(/12-345/)).not.toBeInTheDocument();
+    });
+
+    it('leaves out empty optional business fields', async () => {
+      await toReview();
+      const business = section('Business details');
+
+      expect(
+        within(business).queryByText('Doing business as', {
+          selector: 'dt',
+        }),
+      ).not.toBeInTheDocument();
+      expect(
+        within(business).queryByText('Website', { selector: 'dt' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('shows your details with only the last four SSN digits', async () => {
+      await toReview();
+      const about = section('About you');
+
+      expect(valueOf(about, 'Name')).toHaveTextContent('Ana Ng');
+      expect(valueOf(about, 'Email')).toHaveTextContent('lawyer@example.com');
+      expect(valueOf(about, 'Job title')).toHaveTextContent('Owner');
+      expect(valueOf(about, 'Bar Card number')).toHaveTextContent('12345');
+      expect(valueOf(about, 'Ownership')).toHaveTextContent('100%');
+      expect(valueOf(about, 'Date of birth')).toHaveTextContent('04/28/1985');
+      expect(
+        within(valueOf(about, 'SSN')).getByText('•••-••-6789'),
+      ).toBeInTheDocument();
+      expect(
+        within(valueOf(about, 'SSN')).getByText('ending in 6789'),
+      ).toBeInTheDocument();
+      expect(valueOf(about, 'Home address')).toHaveTextContent(
+        '2 Oak St Austin, TX 78702',
+      );
+      expect(within(about).queryByText(/12345678/)).not.toBeInTheDocument();
+    });
+
+    it('shows you as the only owner in the ownership split', async () => {
+      await toReview();
+      const owners = section('Beneficial owners');
+
+      expect(within(owners).queryByRole('listitem')).not.toBeInTheDocument();
+      expect(valueOf(owners, 'Ana Ng')).toHaveTextContent('100%');
+      expect(valueOf(owners, 'Total')).toHaveTextContent('100%');
+    });
+
+    it("shows every owner's details", async () => {
+      await toReview([{ ownership: '40' }]);
+      const owners = section('Beneficial owners');
+      const [owner] = within(owners).getAllByRole('listitem');
+
+      expect(valueOf(owner, 'Name')).toHaveTextContent('Ben Ortiz');
+      expect(valueOf(owner, 'Job title')).toHaveTextContent('Partner');
+      expect(valueOf(owner, 'Bar Card number')).toHaveTextContent('67890');
+      expect(valueOf(owner, 'Ownership')).toHaveTextContent('40%');
+      expect(valueOf(owner, 'Date of birth')).toHaveTextContent('02/03/1979');
+      expect(
+        within(valueOf(owner, 'SSN')).getByText('•••-••-4321'),
+      ).toBeInTheDocument();
+      expect(valueOf(owner, 'Home address')).toHaveTextContent(
+        '3 Elm St Austin, TX 78703',
+      );
+      expect(
+        within(owner).queryByText('Email', { selector: 'dt' }),
+      ).not.toBeInTheDocument();
+      expect(valueOf(owners, 'Ana Ng')).toHaveTextContent('60%');
+      expect(valueOf(owners, 'Ben Ortiz')).toHaveTextContent('40%');
+      expect(valueOf(owners, 'Total')).toHaveTextContent('100%');
+    });
+
+    it("leaves out an owner's empty Bar Card number", async () => {
+      await toReview([{ barNumber: '', ownership: '40' }]);
+      const [owner] = within(section('Beneficial owners')).getAllByRole(
+        'listitem',
+      );
+
+      expect(
+        within(owner).queryByText('Bar Card number', { selector: 'dt' }),
+      ).not.toBeInTheDocument();
     });
   });
 
