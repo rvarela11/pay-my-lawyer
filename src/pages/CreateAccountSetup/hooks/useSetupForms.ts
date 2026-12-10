@@ -40,20 +40,5 @@ export const useSetupForms = () => {
       ? providerForm
       : setupForm) as unknown as UseFormReturn<FieldValues>;
 
-  // Whether anything has been typed in the setup form, compared with its empty defaults.
-  const hasAnswers = () => {
-    const defaults: FieldValues = setupSchema.getDefault();
-
-    // A list (owners) starts empty but is a new array each time, so it counts once it has items.
-    return Object.entries(setupForm.getValues()).some(([name, value]) =>
-      Array.isArray(value) ? value.length > 0 : value !== defaults[name],
-    );
-  };
-
-  const resetAll = () => {
-    providerForm.reset(providerSchema.getDefault());
-    setupForm.reset(setupSchema.getDefault());
-  };
-
-  return { getForm, hasAnswers, providerForm, resetAll };
+  return { getForm, providerForm };
 };
