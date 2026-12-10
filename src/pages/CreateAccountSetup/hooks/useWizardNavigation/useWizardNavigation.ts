@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { ORIGINS } from '@/pages/CreateAccountSetup/data/submitApplication.ts';
+import {
+  isPaymentProvider,
+  ORIGINS,
+} from '@/pages/CreateAccountSetup/data/submitApplication.ts';
 import { FIELDS } from '@/pages/CreateAccountSetup/fields.ts';
 import { SCREEN_IDS, type ScreenId } from '@/pages/CreateAccountSetup/ids.ts';
-import {
-  hasProviderForm,
-  PROVIDER_SCHEMAS,
-} from '@/pages/CreateAccountSetup/screens/providers/schemas.ts';
 import {
   getScreenOrder,
   isProvider,
   SCREENS,
 } from '@/pages/CreateAccountSetup/steps.ts';
+import { setupSchema } from '@/pages/CreateAccountSetup/validation.ts';
 import type { useSetupForms } from '../useSetupForms.ts';
 import type { useSetupProgress } from '../useSetupProgress.ts';
 import { useSubmitApplication } from '../useSubmitApplication.ts';
@@ -57,7 +57,7 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
       return;
     }
 
-    const form = forms.getForm(current, provider);
+    const form = forms.getForm(current);
 
     for (const id of getScreensBeforeReview(provider, current)) {
       if (!(await checkScreen(form, id, { focus: false }))) {
@@ -107,7 +107,7 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
       nextFurthest = next;
     }
 
-    await refreshErrors(forms.getForm(next, nextProvider), next);
+    await refreshErrors(forms.getForm(next), next);
 
     if (justSubmitted) {
       markSubmitted();
@@ -119,15 +119,13 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
 
   // Review's Next: send the answers, then move on and lock them.
   const submitApplication = async (current: ScreenId) => {
-    if (isSubmitting || !hasProviderForm(provider)) {
+    if (isSubmitting || !isPaymentProvider(provider)) {
       return;
     }
 
     const sent = await submit({
       // Through the schema, so the answers are typed and sent the way they were checked (trimmed).
-      answers: PROVIDER_SCHEMAS[provider].cast(
-        forms.getForm(current, provider).getValues(),
-      ),
+      answers: setupSchema.cast(forms.getForm(current).getValues()),
       origin: ORIGINS.landing,
       provider,
     });
@@ -140,7 +138,7 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
   const goNext = async () => {
     if (
       !screen ||
-      !(await checkScreen(forms.getForm(screen, provider), screen, {
+      !(await checkScreen(forms.getForm(screen), screen, {
         focus: true,
       }))
     ) {
@@ -161,7 +159,7 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
       return;
     }
 
-    if (previous === SCREEN_IDS.provider && forms.hasAnswers(provider)) {
+    if (previous === SCREEN_IDS.provider && forms.hasAnswers()) {
       setIsStartOverOpen(true);
       return;
     }

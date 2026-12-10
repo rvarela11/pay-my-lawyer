@@ -1,5 +1,10 @@
 import { PATHS } from '@/routes/paths.ts';
-import { FIELDS } from './fields.ts';
+import {
+  ABOUT_FIELDS,
+  BUSINESS_FIELDS,
+  FIELDS,
+  OWNERS_FIELDS,
+} from './fields.ts';
 import {
   PROVIDER_IDS,
   type Provider,
@@ -24,6 +29,11 @@ export type Stage = { label: string; screens: readonly ScreenId[] };
 
 // Every screen, by id. Order and grouping come from STAGES, never from numbers.
 export const SCREENS: Record<ScreenId, Screen> = {
+  [SCREEN_IDS.about]: {
+    fields: ABOUT_FIELDS,
+    path: PATHS.setupAbout,
+    title: 'About you',
+  },
   [SCREEN_IDS.agreement]: {
     fields: [],
     path: PATHS.setupAgreement,
@@ -33,6 +43,11 @@ export const SCREENS: Record<ScreenId, Screen> = {
     fields: [],
     path: PATHS.setupBankAccount,
     title: 'Bank account',
+  },
+  [SCREEN_IDS.business]: {
+    fields: BUSINESS_FIELDS,
+    path: PATHS.setupBusiness,
+    title: 'Business details',
   },
   [SCREEN_IDS.dwollaAbout]: {
     fields: DWOLLA_ABOUT_FIELDS,
@@ -50,6 +65,11 @@ export const SCREENS: Record<ScreenId, Screen> = {
     title: 'Beneficial owners',
   },
   [SCREEN_IDS.ids]: { fields: [], path: PATHS.setupIds, title: 'ID documents' },
+  [SCREEN_IDS.owners]: {
+    fields: OWNERS_FIELDS,
+    path: PATHS.setupOwners,
+    title: 'Beneficial owners',
+  },
   [SCREEN_IDS.portal]: { fields: [], path: PATHS.setupPortal, title: 'Portal' },
   [SCREEN_IDS.provider]: {
     fields: [FIELDS.provider],
@@ -78,29 +98,28 @@ export const SCREENS: Record<ScreenId, Screen> = {
   },
 };
 
-// The stages each path shows in the step indicator. "later" has no indicator.
+// Usio and Dwolla ask the same questions up to Review. Read by STAGES below while the module loads,
+// so it comes first.
+const SHARED_STAGES: readonly Stage[] = [
+  {
+    label: 'Business details',
+    screens: [SCREEN_IDS.business, SCREEN_IDS.about],
+  },
+  { label: 'Beneficial owners', screens: [SCREEN_IDS.owners] },
+  { label: 'Review & submit', screens: [SCREEN_IDS.review] },
+];
+
+// The stages each path shows in the step indicator: the shared ones, then each provider's own.
+// "later" has no indicator.
 export const STAGES: Record<Provider, readonly Stage[]> = {
   [PROVIDER_IDS.dwolla]: [
-    {
-      label: 'Business details',
-      screens: [SCREEN_IDS.dwollaBusiness, SCREEN_IDS.dwollaAbout],
-    },
-    {
-      label: 'Ownership & ID',
-      screens: [SCREEN_IDS.dwollaOwners, SCREEN_IDS.ids],
-    },
-    { label: 'Review & submit', screens: [SCREEN_IDS.review] },
+    ...SHARED_STAGES,
     { label: 'Bank account', screens: [SCREEN_IDS.bankAccount] },
     { label: 'Portal', screens: [SCREEN_IDS.portal] },
   ],
   [PROVIDER_IDS.later]: [],
   [PROVIDER_IDS.usio]: [
-    {
-      label: 'Business details',
-      screens: [SCREEN_IDS.usioBusiness, SCREEN_IDS.usioAbout],
-    },
-    { label: 'Beneficial owners', screens: [SCREEN_IDS.usioOwners] },
-    { label: 'Review & submit', screens: [SCREEN_IDS.review] },
+    ...SHARED_STAGES,
     { label: 'Agreement', screens: [SCREEN_IDS.agreement] },
     { label: 'Portal', screens: [SCREEN_IDS.portal] },
   ],
