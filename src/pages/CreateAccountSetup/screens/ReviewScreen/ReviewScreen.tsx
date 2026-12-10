@@ -1,7 +1,18 @@
 import { Stack } from '@mui/material';
 import { useFormContext } from 'react-hook-form';
 import { toOwnerRows } from '@/pages/CreateAccountSetup/components/owners/OwnersList/toOwnerRows.ts';
-import type { ProviderFormValues } from '../providers/schemas.ts';
+import { useSetupContext } from '@/pages/CreateAccountSetup/hooks/useSetupContext.ts';
+import {
+  PROVIDER_IDS,
+  SCREEN_IDS,
+  type ScreenId,
+} from '@/pages/CreateAccountSetup/ids.ts';
+import { SCREENS } from '@/pages/CreateAccountSetup/steps.ts';
+import {
+  type FormProviderId,
+  hasProviderForm,
+  type ProviderFormValues,
+} from '../providers/schemas.ts';
 import { formatAddress } from './formatReview.ts';
 import { MaskedNumber } from './MaskedNumber/MaskedNumber.tsx';
 import { OwnershipSplit } from './OwnershipSplit/OwnershipSplit.tsx';
@@ -11,15 +22,42 @@ import { ReviewPerson } from './ReviewPerson/ReviewPerson.tsx';
 import styles from './ReviewScreen.module.css';
 import { ReviewSection } from './ReviewSection/ReviewSection.tsx';
 
+// The screen each Review card's Edit opens, per provider.
+const EDIT_SCREENS = {
+  [PROVIDER_IDS.dwolla]: {
+    about: SCREEN_IDS.dwollaAbout,
+    business: SCREEN_IDS.dwollaBusiness,
+    owners: SCREEN_IDS.dwollaOwners,
+  },
+  [PROVIDER_IDS.usio]: {
+    about: SCREEN_IDS.usioAbout,
+    business: SCREEN_IDS.usioBusiness,
+    owners: SCREEN_IDS.usioOwners,
+  },
+} satisfies Record<
+  FormProviderId,
+  Record<'about' | 'business' | 'owners', ScreenId>
+>;
+
 // Every answer from the chosen provider's form, read-only, one card per screen.
 // Usio and Dwolla ask the same fields, so one screen serves both. Empty optional fields are left out.
 export const ReviewScreen = () => {
   const { getValues } = useFormContext<ProviderFormValues>();
+  const { provider } = useSetupContext();
   const values = getValues();
+  const screens = hasProviderForm(provider) ? EDIT_SCREENS[provider] : null;
+
+  // Review is only reachable after a provider with a form is chosen.
+  if (!screens) {
+    return null;
+  }
 
   return (
     <Stack spacing={2} useFlexGap>
-      <ReviewSection title='Business details'>
+      <ReviewSection
+        editTo={SCREENS[screens.business].path}
+        title='Business details'
+      >
         <ReviewDetails>
           <ReviewDetail label='Business type'>
             {values.businessType}
@@ -48,10 +86,13 @@ export const ReviewScreen = () => {
           )}
         </ReviewDetails>
       </ReviewSection>
-      <ReviewSection title='About you'>
+      <ReviewSection editTo={SCREENS[screens.about].path} title='About you'>
         <ReviewPerson email={values.email} person={values} />
       </ReviewSection>
-      <ReviewSection title='Beneficial owners'>
+      <ReviewSection
+        editTo={SCREENS[screens.owners].path}
+        title='Beneficial owners'
+      >
         <Stack spacing={3} useFlexGap>
           {values.owners.length > 0 && (
             <Stack

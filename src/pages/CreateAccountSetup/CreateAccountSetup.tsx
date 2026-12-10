@@ -12,6 +12,7 @@ import { Section } from '@/components/Section/Section.tsx';
 import { StartOverDialog } from './components/wizard/StartOverDialog/StartOverDialog.tsx';
 import { StepIndicator } from './components/wizard/StepIndicator/StepIndicator.tsx';
 import styles from './CreateAccountSetup.module.css';
+import type { SetupContext } from './hooks/useSetupContext.ts';
 import { useSetupForms } from './hooks/useSetupForms.ts';
 import { useSetupProgress } from './hooks/useSetupProgress.ts';
 import { useWizardNavigation } from './hooks/useWizardNavigation.ts';
@@ -106,7 +107,7 @@ export const CreateAccountSetup = () => {
             spacing={4}
             useFlexGap
           >
-            <Outlet />
+            <Outlet context={{ provider } satisfies SetupContext} />
             <Stack direction='row' spacing={2} useFlexGap>
               {screen !== SCREEN_IDS.provider && (
                 <Button onClick={goBack} size='large' variant='outlined'>
