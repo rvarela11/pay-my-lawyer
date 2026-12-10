@@ -6,10 +6,6 @@
   margin-inline-start: auto;
 }
 
-.statement {
-  color: var(--mui-palette-text-secondary);
-}
-
 .step {
   color: var(--mui-palette-text-secondary);
 }
