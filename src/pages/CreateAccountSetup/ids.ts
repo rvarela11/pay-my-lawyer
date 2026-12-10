@@ -10,8 +10,6 @@ export type Provider = (typeof PROVIDER_IDS)[keyof typeof PROVIDER_IDS];
 
 export const SCREEN_IDS = {
   about: 'about',
-  agreement: 'agreement',
-  bankAccount: 'bankAccount',
   business: 'business',
   owners: 'owners',
   portal: 'portal',

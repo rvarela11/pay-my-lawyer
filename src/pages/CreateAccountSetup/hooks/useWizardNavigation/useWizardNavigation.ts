@@ -35,7 +35,7 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
   const { furthest, markSubmitted, provider, saveProgress, submitted } =
     progress;
 
-  const { isReachable, previous, returnsToReview } = getScreenState({
+  const { canGoBack, isReachable, previous, returnsToReview } = getScreenState({
     furthest,
     provider,
     screen,
@@ -147,7 +147,7 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
   };
 
   const goBack = () => {
-    if (!previous) {
+    if (!canGoBack || !previous) {
       return;
     }
 
@@ -155,6 +155,7 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
   };
 
   return {
+    canGoBack,
     goBack,
     goNext,
     isReachable,

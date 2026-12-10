@@ -28,6 +28,7 @@ export const CreateAccountSetup = () => {
   const progress = useSetupProgress();
   const { furthest, provider } = progress;
   const {
+    canGoBack,
     goBack,
     goNext,
     isReachable,
@@ -113,7 +114,7 @@ export const CreateAccountSetup = () => {
               context={{ isSubmitting, submitError } satisfies SetupContext}
             />
             <Stack direction='row' spacing={2} useFlexGap>
-              {SCREENS[screen].hasBack && !isSubmitting && (
+              {canGoBack && !isSubmitting && (
                 <Button onClick={goBack} size='large' variant='outlined'>
                   Back
                 </Button>
