@@ -381,6 +381,33 @@ describe('CreateAccountSetup', () => {
       expect(screen.getByLabelText(label)).toHaveAccessibleDescription(message);
     });
 
+    it('rejects optional fields that are only spaces', async () => {
+      const { user } = await toBusiness();
+      const labels = [
+        'Doing business as (optional)',
+        'Website (optional)',
+        'Address 2 (optional)',
+      ];
+
+      await fillBusiness(user);
+
+      for (const label of labels) {
+        await paste(user, label, '   ');
+      }
+
+      await clickNext(user);
+
+      for (const label of labels) {
+        expect(screen.getByLabelText(label)).toHaveAccessibleDescription(
+          'Enter text or leave this field empty',
+        );
+      }
+
+      expect(
+        screen.getByRole('heading', { name: 'Business details' }),
+      ).toBeInTheDocument();
+    });
+
     it('formats the phone and EIN as you type', async () => {
       const { user } = await toBusiness();
 
@@ -825,6 +852,20 @@ describe('CreateAccountSetup', () => {
       expect(screen.queryByText(/987/)).not.toBeInTheDocument();
     });
 
+    it("rejects an owner's Bar Card number of only spaces", async () => {
+      const { user } = await toOwners();
+
+      await user.click(screen.getByRole('button', { name: 'Add owner' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Add owner' });
+
+      await fillOwner(user, '40', '   ');
+      await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+      expect(
+        within(dialog).getByLabelText('Bar Card number'),
+      ).toHaveAccessibleDescription('Enter text or leave this field empty');
+    });
+
     it('saves an owner with Enter without leaving the screen', async () => {
       const { user } = await toOwners();
 
@@ -1163,10 +1204,9 @@ describe('CreateAccountSetup', () => {
       stage.screens.includes(SCREEN_IDS.ids),
     );
 
-    // Walks to Review & submit, adding owners on the way. `business` fills extra Business details fields.
+    // Walks to Review & submit, adding owners on the way.
     const toReview = async (
       owners: { barNumber?: string; ownership: string }[] = [],
-      business?: (user: ReturnType<typeof userEvent.setup>) => Promise<void>,
     ) => {
       const wizard = renderWizard();
       const total = owners.reduce(
@@ -1177,7 +1217,6 @@ describe('CreateAccountSetup', () => {
       await chooseProvider(wizard.user, provider);
       await heading('Business details');
       await fillBusiness(wizard.user);
-      await business?.(wizard.user);
       await clickNext(wizard.user);
       await fillAbout(wizard.user, String(100 - total));
       await clickNext(wizard.user);
@@ -1247,25 +1286,6 @@ describe('CreateAccountSetup', () => {
       expect(
         within(business).queryByText('Website', { selector: 'dt' }),
       ).not.toBeInTheDocument();
-    });
-
-    it('leaves out optional business fields that are only spaces', async () => {
-      await toReview([], async (user) => {
-        await paste(user, 'Doing business as (optional)', '   ');
-        await paste(user, 'Website (optional)', '   ');
-        await paste(user, 'Address 2 (optional)', '   ');
-      });
-      const business = section('Business details');
-
-      expect(
-        within(business).queryByText('Doing business as', { selector: 'dt' }),
-      ).not.toBeInTheDocument();
-      expect(
-        within(business).queryByText('Website', { selector: 'dt' }),
-      ).not.toBeInTheDocument();
-      expect(valueOf(business, 'Address').textContent).toBe(
-        '1 Main St\nAustin, TX 78701',
-      );
     });
 
     it('shows your details with only the last four SSN digits', async () => {
