@@ -1255,6 +1255,37 @@ describe('CreateAccountSetup', () => {
       return value;
     };
 
+    it.each([
+      [
+        'Edit business details',
+        'Business details',
+        'Legal business name',
+        'Demo Law PLLC',
+      ],
+      ['Edit about you', 'About you', 'Email', 'lawyer@example.com'],
+    ])(
+      '%s opens its screen with your answers',
+      async (link, title, label, value) => {
+        const { user } = await toReview();
+
+        await user.click(screen.getByRole('link', { name: link }));
+
+        expect(await heading(title)).toHaveFocus();
+        expect(screen.getByLabelText(label)).toHaveValue(value);
+      },
+    );
+
+    it('Edit beneficial owners opens the owners screen', async () => {
+      const { user } = await toReview([{ ownership: '40' }]);
+
+      await user.click(
+        screen.getByRole('link', { name: 'Edit beneficial owners' }),
+      );
+
+      expect(await heading('Beneficial owners')).toHaveFocus();
+      expect(screen.getByText('Ben Ortiz')).toBeInTheDocument();
+    });
+
     it('shows the business details with only the last four EIN digits', async () => {
       await toReview();
       const business = section('Business details');

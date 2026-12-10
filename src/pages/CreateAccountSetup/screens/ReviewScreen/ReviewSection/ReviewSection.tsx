@@ -1,11 +1,18 @@
-import { Card, Stack, Typography } from '@mui/material';
+import { Button, Card, Stack, Typography } from '@mui/material';
 import { type ReactNode, useId } from 'react';
+import { Link as RouterLink } from 'react-router';
 import styles from './ReviewSection.module.css';
 
-type Props = { children: ReactNode; title: string };
+type Props = {
+  children: ReactNode;
+  // The screen these answers came from, opened by Edit.
+  editTo: string;
+  title: string;
+};
 
-// One screen's answers on Review, in an outlined card under that screen's name.
-export const ReviewSection = ({ children, title }: Props) => {
+// One screen's answers on Review, in an outlined card under that screen's name, with an Edit link
+// back to it. Its name starts with the visible word, so voice control works ("Edit about you", WCAG 2.5.3).
+export const ReviewSection = ({ children, editTo, title }: Props) => {
   const id = useId();
 
   return (
@@ -16,9 +23,19 @@ export const ReviewSection = ({ children, title }: Props) => {
       variant='outlined'
     >
       <Stack spacing={2} useFlexGap>
-        <Typography component='h2' id={id} variant='h5'>
-          {title}
-        </Typography>
+        <Stack className={styles.header} direction='row' spacing={2} useFlexGap>
+          <Typography component='h2' id={id} variant='h5'>
+            {title}
+          </Typography>
+          <Button
+            aria-label={`Edit ${title.toLowerCase()}`}
+            className={styles.edit}
+            component={RouterLink}
+            to={editTo}
+          >
+            Edit
+          </Button>
+        </Stack>
         {children}
       </Stack>
     </Card>
