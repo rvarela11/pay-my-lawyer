@@ -391,30 +391,6 @@ describe('CreateAccountSetup', () => {
       expect(screen.getByLabelText('EIN')).toHaveValue('12-3456789');
     });
 
-    it('trims answers on Next, so spaces alone leave a field empty', async () => {
-      const { user } = await toBusiness();
-
-      await fillBusiness(user);
-      await paste(user, 'Doing business as (optional)', '   ');
-      await paste(user, 'Website (optional)', '  yourfirm.com  ');
-      await user.click(screen.getByLabelText('Legal business name'));
-      await user.keyboard('{End}  ');
-      await user.keyboard('{Enter}');
-      await heading('About you');
-      await clickBack(user);
-      await heading('Business details');
-
-      expect(screen.getByLabelText('Doing business as (optional)')).toHaveValue(
-        '',
-      );
-      expect(screen.getByLabelText('Website (optional)')).toHaveValue(
-        'yourfirm.com',
-      );
-      expect(screen.getByLabelText('Legal business name')).toHaveValue(
-        'Demo Law PLLC',
-      );
-    });
-
     it('keeps the website as typed', async () => {
       const { user } = await toBusiness();
 

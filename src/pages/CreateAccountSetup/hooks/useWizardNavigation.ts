@@ -46,16 +46,6 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
       return;
     }
 
-    // The rules trim only while checking, so write the trimmed answers back: an optional field of
-    // only spaces becomes empty, and Review and Submit get the answers as checked.
-    for (const field of fields) {
-      const value: unknown = form.getValues(field);
-
-      if (typeof value === 'string' && value !== value.trim()) {
-        form.setValue(field, value.trim());
-      }
-    }
-
     let nextProvider = provider;
     let nextFurthest = furthest;
 
