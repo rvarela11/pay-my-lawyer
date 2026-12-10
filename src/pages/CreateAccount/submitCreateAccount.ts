@@ -1,3 +1,4 @@
+import { wait } from '@/mocks/wait.ts';
 import responses from './responses.json';
 import type { CreateAccountValues } from './validation.ts';
 
@@ -11,7 +12,7 @@ export const DELAY_MS = 800;
 export const submitCreateAccount = async (
   values: CreateAccountValues,
 ): Promise<CreateAccountResponse> => {
-  await new Promise((resolve) => setTimeout(resolve, DELAY_MS));
+  await wait(DELAY_MS);
 
   switch (values.email.toLowerCase()) {
     case 'duplicate@example.com':

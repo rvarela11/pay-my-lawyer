@@ -1,3 +1,4 @@
+import { wait } from '@/mocks/wait.ts';
 import type {
   FormProviderId,
   ProviderFormValues,
@@ -27,7 +28,7 @@ export const DELAY_MS = 800;
 export const submitApplication = async (
   request: ApplicationRequest,
 ): Promise<ApplicationResponse> => {
-  await new Promise((resolve) => setTimeout(resolve, DELAY_MS));
+  await wait(DELAY_MS);
 
   return request.answers.email.toLowerCase() === 'error@example.com'
     ? responses.serverError
