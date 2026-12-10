@@ -296,12 +296,7 @@ describe('CreateAccountSetup', () => {
     await clickNext(user);
     await fillAbout(user);
 
-    for (const name of [
-      'Beneficial owners',
-      'Review & submit',
-      'Bank account',
-      'Portal',
-    ]) {
+    for (const name of ['Beneficial owners', 'Review & submit', 'Portal']) {
       await clickForward(user);
       expect(await heading(name)).toBeInTheDocument();
     }
@@ -1132,7 +1127,7 @@ describe('CreateAccountSetup', () => {
     ['Usio', PROVIDER_IDS.usio],
     ['Dwolla', PROVIDER_IDS.dwolla],
   ] as const)('%s review', (provider, providerId) => {
-    // The screen Submit application opens: Agreement for Usio, Bank account for Dwolla.
+    // The screen Submit application opens (Portal).
     const order = getScreenOrder(providerId);
     const afterReview =
       SCREENS[order[order.indexOf(SCREEN_IDS.review) + 1]].title;
@@ -1513,14 +1508,14 @@ describe('CreateAccountSetup', () => {
     });
 
     it.each([
-      ['Usio', 'Business details', 'Step 1 of 5'],
-      ['Usio', 'About you', 'Step 1 of 5'],
-      ['Usio', 'Beneficial owners', 'Step 2 of 5'],
-      ['Usio', 'Review & submit', 'Step 3 of 5'],
-      ['Dwolla', 'About you', 'Step 1 of 5'],
-      ['Dwolla', 'Beneficial owners', 'Step 2 of 5'],
-      ['Dwolla', 'Review & submit', 'Step 3 of 5'],
-      ['Dwolla', 'Portal', 'Step 5 of 5'],
+      ['Usio', 'Business details', 'Step 1 of 4'],
+      ['Usio', 'About you', 'Step 1 of 4'],
+      ['Usio', 'Beneficial owners', 'Step 2 of 4'],
+      ['Usio', 'Review & submit', 'Step 3 of 4'],
+      ['Dwolla', 'About you', 'Step 1 of 4'],
+      ['Dwolla', 'Beneficial owners', 'Step 2 of 4'],
+      ['Dwolla', 'Review & submit', 'Step 3 of 4'],
+      ['Dwolla', 'Portal', 'Step 4 of 4'],
     ])('%s on %s shows "%s"', async (provider, target, text) => {
       const { user } = renderWizard();
 
@@ -1572,11 +1567,11 @@ describe('CreateAccountSetup', () => {
     it('redirects a screen that is not on the chosen path', async () => {
       const { router, user } = renderWizard();
 
-      await chooseProvider(user, 'Usio');
-      await heading('Business details');
-      await act(() => router.navigate(PATHS.setupBankAccount));
+      await chooseProvider(user, 'Set up payments later');
+      await heading('Portal');
+      await act(() => router.navigate(PATHS.setupBusiness));
 
-      expect(await heading('Business details')).toBeInTheDocument();
+      expect(await heading('Portal')).toBeInTheDocument();
     });
 
     it('moves one screen per double-click on Next', async () => {

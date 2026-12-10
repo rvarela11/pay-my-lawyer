@@ -113,11 +113,13 @@ export const CreateAccountSetup = () => {
               context={{ isSubmitting, submitError } satisfies SetupContext}
             />
             <Stack direction='row' spacing={2} useFlexGap>
-              {SCREENS[screen].hasBack && !isSubmitting && (
-                <Button onClick={goBack} size='large' variant='outlined'>
-                  Back
-                </Button>
-              )}
+              {SCREENS[screen].hasBack &&
+                !progress.submitted &&
+                !isSubmitting && (
+                  <Button onClick={goBack} size='large' variant='outlined'>
+                    Back
+                  </Button>
+                )}
               {nextLabel && (
                 <Button
                   className={styles.next}

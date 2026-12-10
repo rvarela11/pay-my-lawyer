@@ -15,8 +15,8 @@ import {
 type Screen = {
   // The names Next checks, in the form the screen belongs to.
   fields: readonly string[];
-  // Whether the screen has a Back button. The screens right after Review only open once the
-  // application is sent, so their Back would lead into the locked answers.
+  // Whether the screen has a Back button. It's hidden after submitting, since Back would lead into the
+  // locked answers (Portal's previous screen is Review).
   hasBack: boolean;
   // Whether the screen closes once the application is sent: its answers went with it, so opening it
   // redirects to the furthest screen.
@@ -39,22 +39,6 @@ export const SCREENS: Record<ScreenId, Screen> = {
     nextLabel: 'Next',
     path: PATHS.setupAbout,
     title: 'About you',
-  },
-  [SCREEN_IDS.agreement]: {
-    fields: [],
-    hasBack: false,
-    lockedAfterSubmit: false,
-    nextLabel: 'Next',
-    path: PATHS.setupAgreement,
-    title: 'Agreement',
-  },
-  [SCREEN_IDS.bankAccount]: {
-    fields: [],
-    hasBack: false,
-    lockedAfterSubmit: false,
-    nextLabel: 'Next',
-    path: PATHS.setupBankAccount,
-    title: 'Bank account',
   },
   [SCREEN_IDS.business]: {
     fields: BUSINESS_FIELDS,
@@ -114,13 +98,11 @@ const SHARED_STAGES: readonly Stage[] = [
 export const STAGES: Record<Provider, readonly Stage[]> = {
   [PROVIDER_IDS.dwolla]: [
     ...SHARED_STAGES,
-    { label: 'Bank account', screens: [SCREEN_IDS.bankAccount] },
     { label: 'Portal', screens: [SCREEN_IDS.portal] },
   ],
   [PROVIDER_IDS.later]: [],
   [PROVIDER_IDS.usio]: [
     ...SHARED_STAGES,
-    { label: 'Agreement', screens: [SCREEN_IDS.agreement] },
     { label: 'Portal', screens: [SCREEN_IDS.portal] },
   ],
 };

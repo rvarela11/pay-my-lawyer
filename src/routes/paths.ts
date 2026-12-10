@@ -8,8 +8,6 @@ export const PATHS = {
   privacy: '/privacy',
   products: '/products',
   setupAbout: '/create-account/setup/about',
-  setupAgreement: '/create-account/setup/agreement',
-  setupBankAccount: '/create-account/setup/bank-account',
   setupBusiness: '/create-account/setup/business',
   setupOwners: '/create-account/setup/owners',
   setupPortal: '/create-account/setup/portal',
