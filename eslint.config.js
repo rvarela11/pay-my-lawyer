@@ -18,5 +18,9 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      // A nested ternary hides which value goes with which condition; use config, a lookup or an if.
+      'no-nested-ternary': 'error',
+    },
   },
 ])

@@ -15,7 +15,7 @@ import type { SetupContext } from './hooks/useSetupContext.ts';
 import { useSetupForms } from './hooks/useSetupForms.ts';
 import { useSetupProgress } from './hooks/useSetupProgress.ts';
 import { useWizardNavigation } from './hooks/useWizardNavigation/useWizardNavigation.ts';
-import { SCREEN_IDS, type ScreenId, TITLE_ID } from './ids.ts';
+import { type ScreenId, TITLE_ID } from './ids.ts';
 import { getScreenByPath, getStagePosition, SCREENS, STAGES } from './steps.ts';
 
 export const CreateAccountSetup = () => {
@@ -38,12 +38,9 @@ export const CreateAccountSetup = () => {
 
   const form = forms.getForm(screen);
   const position = screen ? getStagePosition(provider, screen) : null;
-  const isReview = screen === SCREEN_IDS.review;
-  const nextLabel = isReview
-    ? 'Submit application'
-    : returnsToReview
-      ? 'Back to review'
-      : 'Next';
+  const nextLabel = returnsToReview
+    ? 'Back to review'
+    : screen && SCREENS[screen].nextLabel;
   // The second click of a double-click (detail 2) would skip the screen that just opened.
   const handleNextClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (event.detail > 1) {
@@ -121,10 +118,10 @@ export const CreateAccountSetup = () => {
                   Back
                 </Button>
               )}
-              {screen !== SCREEN_IDS.portal && (
+              {nextLabel && (
                 <Button
                   className={styles.next}
-                  loading={isReview && isSubmitting}
+                  loading={isSubmitting}
                   loadingPosition='start'
                   onClick={handleNextClick}
                   size='large'
