@@ -1,8 +1,7 @@
-import { Alert, Button, Stack, Typography } from '@mui/material';
+import { Button, Stack, Typography } from '@mui/material';
 import {
   type MouseEvent,
   type SubmitEvent,
-  useEffect,
   useLayoutEffect,
   useRef,
 } from 'react';
@@ -23,7 +22,6 @@ import { getScreenByPath, getStagePosition, SCREENS, STAGES } from './steps.ts';
 export const CreateAccountSetup = () => {
   const { pathname } = useLocation();
   const screen = getScreenByPath(pathname);
-  const alertRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const shownScreen = useRef<ScreenId | null>(null);
 
@@ -79,15 +77,6 @@ export const CreateAccountSetup = () => {
     shownScreen.current = screen;
   }, [isReachable, screen]);
 
-  // The loading button is disabled while sending, which drops focus to <body>. After a failed submit,
-  // move focus to the alert so keyboard and screen reader users hear it (WCAG 2.4.3). An effect, because
-  // the alert only renders once the error is set.
-  useEffect(() => {
-    if (submitError) {
-      alertRef.current?.focus();
-    }
-  }, [submitError]);
-
   if (!screen || !isReachable) {
     return <Navigate replace to={SCREENS[furthest].path} />;
   }
@@ -129,24 +118,10 @@ export const CreateAccountSetup = () => {
             useFlexGap
           >
             <Outlet
-              context={{ isSubmitting, provider } satisfies SetupContext}
+              context={
+                { isSubmitting, provider, submitError } satisfies SetupContext
+              }
             />
-            {isReview && (
-              <Stack spacing={2} useFlexGap>
-                {submitError && (
-                  <Alert ref={alertRef} severity='error' tabIndex={-1}>
-                    {submitError}
-                  </Alert>
-                )}
-                <Typography
-                  className={styles.statement}
-                  component='p'
-                  variant='body2'
-                >
-                  By submitting, you confirm these answers are correct.
-                </Typography>
-              </Stack>
-            )}
             <Stack direction='row' spacing={2} useFlexGap>
               {canGoBack && !isSubmitting && (
                 <Button onClick={goBack} size='large' variant='outlined'>
