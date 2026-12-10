@@ -1,3 +1,4 @@
+import { wait } from '@/mocks/wait.ts';
 import responses from './responses.json';
 import type { SignInValues } from './validation.ts';
 
@@ -23,7 +24,7 @@ const getLoginResponse = (email: string) => {
 export const submitSignIn = async (
   values: SignInValues,
 ): Promise<SignInResponse> => {
-  await new Promise((resolve) => setTimeout(resolve, DELAY_MS));
+  await wait(DELAY_MS);
 
   return {
     ...getLoginResponse(values.email),

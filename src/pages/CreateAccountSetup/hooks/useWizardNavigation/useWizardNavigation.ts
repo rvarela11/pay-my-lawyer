@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { ORIGINS } from '@/pages/CreateAccountSetup/data/submitApplication.ts';
 import { FIELDS } from '@/pages/CreateAccountSetup/fields.ts';
 import { SCREEN_IDS, type ScreenId } from '@/pages/CreateAccountSetup/ids.ts';
+import {
+  hasProviderForm,
+  PROVIDER_SCHEMAS,
+} from '@/pages/CreateAccountSetup/screens/providers/schemas.ts';
 import {
   getScreenOrder,
   isProvider,
@@ -9,11 +14,12 @@ import {
 } from '@/pages/CreateAccountSetup/steps.ts';
 import type { useSetupForms } from '../useSetupForms.ts';
 import type { useSetupProgress } from '../useSetupProgress.ts';
+import { useSubmitApplication } from '../useSubmitApplication.ts';
 import { checkScreen, refreshErrors } from './screenChecks.ts';
 import {
-  canReturnToReview,
   getNextScreen,
   getScreensBeforeReview,
+  getScreenState,
 } from './screenOrder.ts';
 
 type Options = {
@@ -22,19 +28,27 @@ type Options = {
   screen: ScreenId | null;
 };
 
-// Moving through the wizard: which screens are reachable, Next (or Back to review), Back and the start-over dialog.
+// Moving through the wizard: which screens are reachable, Next (or Back to review, or Submit application on
+// Review), Back and the start-over dialog.
 export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
   const navigate = useNavigate();
   const [isStartOverOpen, setIsStartOverOpen] = useState(false);
-  const { clearProgress, furthest, provider, saveProgress } = progress;
+  const { isSubmitting, submit, submitError } = useSubmitApplication();
+  const {
+    clearProgress,
+    furthest,
+    markSubmitted,
+    provider,
+    saveProgress,
+    submitted,
+  } = progress;
 
-  const order = provider ? getScreenOrder(provider) : [];
-  const isReachable =
-    screen === SCREEN_IDS.provider ||
-    (screen !== null &&
-      order.includes(screen) &&
-      order.indexOf(screen) <= order.indexOf(furthest));
-  const returnsToReview = canReturnToReview(provider, screen, furthest);
+  const { canGoBack, isReachable, previous, returnsToReview } = getScreenState({
+    furthest,
+    provider,
+    screen,
+    submitted,
+  });
 
   // An edit can break a later screen (raising your share can push the owners' total over 100%), so
   // check every screen up to Review and open the first that now fails.
@@ -55,7 +69,12 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
     await navigate(SCREENS.review.path);
   };
 
-  const goForward = async (current: ScreenId) => {
+  // submitted: the application was just sent, so the lock starts as the next screen opens (any earlier
+  // and Review would close while it's still showing).
+  const goForward = async (
+    current: ScreenId,
+    { submitted: justSubmitted = false } = {},
+  ) => {
     let nextProvider = provider;
     let nextFurthest = furthest;
 
@@ -89,8 +108,33 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
     }
 
     await refreshErrors(forms.getForm(next, nextProvider), next);
+
+    if (justSubmitted) {
+      markSubmitted();
+    }
+
     saveProgress({ furthest: nextFurthest, provider: nextProvider });
     await navigate(SCREENS[next].path);
+  };
+
+  // Review's Next: send the answers, then move on and lock them.
+  const submitApplication = async (current: ScreenId) => {
+    if (isSubmitting || !hasProviderForm(provider)) {
+      return;
+    }
+
+    const sent = await submit({
+      // Through the schema, so the answers are typed and sent the way they were checked (trimmed).
+      answers: PROVIDER_SCHEMAS[provider].cast(
+        forms.getForm(current, provider).getValues(),
+      ),
+      origin: ORIGINS.landing,
+      provider,
+    });
+
+    if (sent) {
+      await goForward(current, { submitted: true });
+    }
   };
 
   const goNext = async () => {
@@ -103,16 +147,19 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
       return;
     }
 
-    await (returnsToReview ? goBackToReview(screen) : goForward(screen));
+    if (screen === SCREEN_IDS.review) {
+      await submitApplication(screen);
+    } else if (returnsToReview) {
+      await goBackToReview(screen);
+    } else {
+      await goForward(screen);
+    }
   };
 
   const goBack = () => {
-    if (!screen || screen === SCREEN_IDS.provider || !provider) {
+    if (!canGoBack || !previous || !provider) {
       return;
     }
-
-    const index = order.indexOf(screen);
-    const previous = index > 0 ? order[index - 1] : SCREEN_IDS.provider;
 
     if (previous === SCREEN_IDS.provider && forms.hasAnswers(provider)) {
       setIsStartOverOpen(true);
@@ -134,12 +181,15 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
   };
 
   return {
+    canGoBack,
     goBack,
     goNext,
     handleStartOver,
     handleStartOverCancel,
     isReachable,
     isStartOverOpen,
+    isSubmitting,
     returnsToReview,
+    submitError,
   };
 };

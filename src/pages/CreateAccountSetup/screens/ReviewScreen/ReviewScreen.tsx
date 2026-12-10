@@ -43,7 +43,7 @@ const EDIT_SCREENS = {
 // Usio and Dwolla ask the same fields, so one screen serves both. Empty optional fields are left out.
 export const ReviewScreen = () => {
   const { getValues } = useFormContext<ProviderFormValues>();
-  const { provider } = useSetupContext();
+  const { isSubmitting, provider } = useSetupContext();
   const values = getValues();
   const screens = hasProviderForm(provider) ? EDIT_SCREENS[provider] : null;
 
@@ -55,6 +55,7 @@ export const ReviewScreen = () => {
   return (
     <Stack spacing={2} useFlexGap>
       <ReviewSection
+        disabled={isSubmitting}
         editTo={SCREENS[screens.business].path}
         title='Business details'
       >
@@ -86,10 +87,15 @@ export const ReviewScreen = () => {
           )}
         </ReviewDetails>
       </ReviewSection>
-      <ReviewSection editTo={SCREENS[screens.about].path} title='About you'>
+      <ReviewSection
+        disabled={isSubmitting}
+        editTo={SCREENS[screens.about].path}
+        title='About you'
+      >
         <ReviewPerson email={values.email} person={values} />
       </ReviewSection>
       <ReviewSection
+        disabled={isSubmitting}
         editTo={SCREENS[screens.owners].path}
         title='Beneficial owners'
       >
