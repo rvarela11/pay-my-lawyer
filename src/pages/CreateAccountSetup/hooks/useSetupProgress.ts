@@ -15,18 +15,11 @@ export const useSetupProgress = () => {
     setFurthest(progress.furthest);
   };
 
-  const clearProgress = () => {
-    setProvider(null);
-    setFurthest(SCREEN_IDS.provider);
-    setSubmitted(false);
-  };
-
   const markSubmitted = () => {
     setSubmitted(true);
   };
 
   return {
-    clearProgress,
     furthest,
     markSubmitted,
     provider,

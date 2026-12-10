@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import {
   isPaymentProvider,
@@ -29,19 +28,12 @@ type Options = {
 };
 
 // Moving through the wizard: which screens are reachable, Next (or Back to review, or Submit application on
-// Review), Back and the start-over dialog.
+// Review) and Back.
 export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
   const navigate = useNavigate();
-  const [isStartOverOpen, setIsStartOverOpen] = useState(false);
   const { isSubmitting, submit, submitError } = useSubmitApplication();
-  const {
-    clearProgress,
-    furthest,
-    markSubmitted,
-    provider,
-    saveProgress,
-    submitted,
-  } = progress;
+  const { furthest, markSubmitted, provider, saveProgress, submitted } =
+    progress;
 
   const { canGoBack, isReachable, previous, returnsToReview } = getScreenState({
     furthest,
@@ -155,37 +147,18 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
   };
 
   const goBack = () => {
-    if (!canGoBack || !previous || !provider) {
-      return;
-    }
-
-    if (previous === SCREEN_IDS.provider && forms.hasAnswers()) {
-      setIsStartOverOpen(true);
+    if (!canGoBack || !previous) {
       return;
     }
 
     void navigate(SCREENS[previous].path);
   };
 
-  const handleStartOverCancel = () => {
-    setIsStartOverOpen(false);
-  };
-
-  const handleStartOver = () => {
-    forms.resetAll();
-    clearProgress();
-    setIsStartOverOpen(false);
-    void navigate(SCREENS.provider.path);
-  };
-
   return {
     canGoBack,
     goBack,
     goNext,
-    handleStartOver,
-    handleStartOverCancel,
     isReachable,
-    isStartOverOpen,
     isSubmitting,
     returnsToReview,
     submitError,

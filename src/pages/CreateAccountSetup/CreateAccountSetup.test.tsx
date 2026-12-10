@@ -749,30 +749,19 @@ describe('CreateAccountSetup', () => {
       expect(await heading(nextHeading)).toBeInTheDocument();
     });
 
-    it('start over clears every new field', async () => {
+    it('keeps your answers when you switch provider', async () => {
       const { user } = await toAbout();
+      const other = provider === 'Usio' ? 'Dwolla' : 'Usio';
 
-      await fillAbout(user);
       await clickBack(user);
       await heading('Business details');
       await clickBack(user);
-      await user.click(
-        await screen.findByRole('button', { name: 'Start over' }),
+      await chooseProvider(user, other);
+      await heading('Business details');
+
+      expect(screen.getByLabelText('Legal business name')).toHaveValue(
+        'Demo Law PLLC',
       );
-      await chooseProvider(user, provider);
-      await heading('Business details');
-
-      expect(screen.getByLabelText('Legal business name')).toHaveValue('');
-
-      await fillBusiness(user);
-      await clickNext(user);
-      await heading('About you');
-
-      expect(screen.getByLabelText('Email')).toHaveValue('');
-      expect(screen.getByLabelText('SSN')).toHaveValue('');
-      expect(
-        screen.getByRole('group', { name: 'Date of birth' }),
-      ).toHaveTextContent('MM/DD/YYYY');
     });
   });
 
@@ -1136,30 +1125,6 @@ describe('CreateAccountSetup', () => {
       );
 
       expect(await heading('About you')).toBeInTheDocument();
-    });
-
-    it('start over clears owners', async () => {
-      const { user } = await toOwners();
-
-      await addOwner(user, '40');
-      await clickBack(user);
-      await heading('About you');
-      await clickBack(user);
-      await heading('Business details');
-      await clickBack(user);
-      await user.click(
-        await screen.findByRole('button', { name: 'Start over' }),
-      );
-      await chooseProvider(user, provider);
-      await heading('Business details');
-      await fillBusiness(user);
-      await clickNext(user);
-      await fillAbout(user, '60');
-      await clickNext(user);
-      await heading('Beneficial owners');
-
-      expect(screen.queryByText('Ben Ortiz')).not.toBeInTheDocument();
-      expect(detailValues('Total')).toEqual(['60%']);
     });
   });
 
@@ -1648,80 +1613,5 @@ describe('CreateAccountSetup', () => {
 
       expect(await heading('Business details')).toBeInTheDocument();
     });
-  });
-
-  describe('start over', () => {
-    const toBusinessWithAnswer = async () => {
-      const wizard = renderWizard();
-
-      await chooseProvider(wizard.user, 'Usio');
-      await heading('Business details');
-      await fillBusiness(wizard.user);
-      await clickBack(wizard.user);
-
-      return wizard;
-    };
-
-    it('asks before clearing answers and can keep them', async () => {
-      const { user } = await toBusinessWithAnswer();
-
-      const dialog = await screen.findByRole('alertdialog', {
-        name: 'Change payment method?',
-      });
-
-      expect(dialog).toHaveAccessibleDescription(
-        "Your answers will be cleared and you'll start over.",
-      );
-      await waitFor(() =>
-        expect(
-          screen.getByRole('button', { name: 'Keep my answers' }),
-        ).toHaveFocus(),
-      );
-
-      await user.click(screen.getByRole('button', { name: 'Keep my answers' }));
-
-      await waitFor(() =>
-        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument(),
-      );
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-        'Business details',
-      );
-      expect(screen.getByLabelText('Legal business name')).toHaveValue(
-        'Demo Law PLLC',
-      );
-    });
-
-    it('clears everything on Start over', async () => {
-      const { user } = await toBusinessWithAnswer();
-
-      await user.click(
-        await screen.findByRole('button', { name: 'Start over' }),
-      );
-
-      expect(await heading(PROVIDER_HEADING)).toBeInTheDocument();
-      for (const radio of screen.getAllByRole('radio')) {
-        expect(radio).not.toBeChecked();
-      }
-
-      await clickNext(user);
-
-      expect(screen.getByRole('radiogroup')).toHaveAccessibleDescription(
-        'Choose how you want to get paid',
-      );
-    });
-
-    it.each(['Usio', 'Dwolla'])(
-      'goes straight back from %s when nothing was typed',
-      async (provider) => {
-        const { user } = renderWizard();
-
-        await chooseProvider(user, provider);
-        await heading('Business details');
-        await clickBack(user);
-
-        expect(await heading(PROVIDER_HEADING)).toBeInTheDocument();
-        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
-      },
-    );
   });
 });

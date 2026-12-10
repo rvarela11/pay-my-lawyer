@@ -9,7 +9,6 @@ import { FormProvider } from 'react-hook-form';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { Container } from '@/components/Container/Container.tsx';
 import { Section } from '@/components/Section/Section.tsx';
-import { StartOverDialog } from './components/wizard/StartOverDialog/StartOverDialog.tsx';
 import { StepIndicator } from './components/wizard/StepIndicator/StepIndicator.tsx';
 import styles from './CreateAccountSetup.module.css';
 import type { SetupContext } from './hooks/useSetupContext.ts';
@@ -32,10 +31,7 @@ export const CreateAccountSetup = () => {
     canGoBack,
     goBack,
     goNext,
-    handleStartOver,
-    handleStartOverCancel,
     isReachable,
-    isStartOverOpen,
     isSubmitting,
     returnsToReview,
     submitError,
@@ -141,11 +137,6 @@ export const CreateAccountSetup = () => {
               )}
             </Stack>
           </Stack>
-          <StartOverDialog
-            onCancel={handleStartOverCancel}
-            onConfirm={handleStartOver}
-            open={isStartOverOpen}
-          />
         </FormProvider>
       </Container>
     </Section>
