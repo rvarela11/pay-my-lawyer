@@ -3,8 +3,8 @@
 ## How it flows
 
 - `CreateAccountSetup.tsx` is the layout. It renders the step indicator, the current screen (`<Outlet />`) inside one `<form>`, and Back/Next.
-- The provider choice (`ProviderScreen`, its own small form in `validation.ts`) picks the path. `steps.ts` defines every screen in `SCREENS` (path, title, the fields Next checks) and each provider's order in `STAGES`. Order always comes from `STAGES`, never from numbers.
-- Each provider with a form has its own React Hook Form, created in `hooks/useSetupForms.ts` from `PROVIDER_SCHEMAS` (`screens/providers/schemas.ts`), so providers never share a field. The forms live in the layout, so answers survive switching providers back and forth. "Later" has no form.
+- The provider choice (`ProviderScreen`, its own small form in `validation.ts`) picks the path. Usio and Dwolla share one path up to Review (Business details, About you, Beneficial owners, Review & submit: `SHARED_STAGES`); the provider only decides the screens after Review. `steps.ts` defines every screen in `SCREENS` (path, title, the fields Next checks) and each provider's order in `STAGES`. Order always comes from `STAGES`, never from numbers. "Later" goes straight to Portal.
+- The answers live in one React Hook Form, the setup form (`setupSchema`), created in `hooks/useSetupForms.ts` beside the provider choice's form. Both live in the layout, so answers survive moving between screens.
 - Next (`hooks/useWizardNavigation/useWizardNavigation.ts`) validates only the current screen's `fields` with `trigger`, marks them touched, then moves on and records the furthest screen reached. Opening a screen past that redirects to the furthest one. Back to the provider choice with answers opens the Start over dialog.
 - Once Review has been reached, Next on an earlier screen reads "Back to review" (`returnsToReview`). It checks that screen, then every screen up to Review, and opens the first that now fails (an edit can break a later screen, like raising your % past the owners' total) or Review. The hook's folder, `hooks/useWizardNavigation/`, holds its helpers: `screenOrder.ts` (`getScreenState`: whether a screen is reachable, what Back opens, whether Next returns to Review; plus `getNextScreen` and `getScreensBeforeReview`) and `screenChecks.ts` (`checkScreen`, `refreshErrors`).
 - On Review, Next reads "Submit application" and sends the answers through the JSON fake in `data/submitApplication.ts` (`error@example.com` as the About you email returns the error) until the backend is connected (#43). Once it succeeds, `progress.submitted` locks every screen up to and including Review, and the provider choice: they redirect, and Back is hidden where it would lead there (`canGoBack`).
@@ -13,19 +13,19 @@
 
 ## Validation
 
-- Each provider's schema is in `screens/providers/<provider>/validation.ts`, built from rules shared in `screens/providers/rules.ts`.
+- The setup form's schema (`setupSchema`) is in `validation.ts`, built from the rules in `rules.ts`; its field names and each screen's field list are in `fields.ts`.
 - Beneficial owners: each owner is checked in the owner dialog's own form (`components/owners/OwnerDialog/validation.ts`), which gets `remaining` % as Yup context. `OWNERS_RULE` checks on Next that the applicant's % plus the owners' % is at most 100.
 
 ## Adding a screen
 
 1. Add its id to `SCREEN_IDS` (`ids.ts`) and its path to `PATHS` (`src/routes/paths.ts`).
-2. Add it to `SCREENS` and to the provider's `STAGES` in `steps.ts`.
-3. Add its fields to the provider's `fields.ts` (as a `<SCREEN>_FIELDS` list) and its rules to the provider's schema.
-4. Create the screen in `screens/providers/<provider>/` and register it in `createAccountSetupRoute.tsx` (lazily if it uses the date picker).
+2. Add it to `SCREENS` and to `STAGES` in `steps.ts`: `SHARED_STAGES` for a screen every path asks, or a provider's own stages after Review.
+3. Add its fields to `SETUP_FIELDS` and a `<SCREEN>_FIELDS` list in `fields.ts`, and its rules to `setupSchema` in `validation.ts`.
+4. Create the screen in `screens/` and register it in `createAccountSetupRoute.tsx` (lazily if it uses the date picker).
 
 ## Adding a provider
 
-Add its id to `PROVIDER_IDS`, add a `screens/providers/<provider>/` folder (`fields.ts`, `validation.ts`, screens), and add an entry to `PROVIDER_SCHEMAS` with a matching `useForm` line in `useSetupForms.ts` (TypeScript fails the build if they don't match). Then add its option to `PROVIDER_OPTIONS` (`ProviderScreen`) and its `STAGES`.
+Add its id to `PROVIDER_IDS`, its option to `PROVIDER_OPTIONS` (`ProviderScreen`), and its `STAGES`: `SHARED_STAGES` followed by its own screens after Review. It uses the shared form, so there's no form or schema to add.
 
 ## Gotchas
 

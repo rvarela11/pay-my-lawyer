@@ -3,18 +3,14 @@ import { PATHS } from '@/routes/paths.ts';
 import { CreateAccountSetup } from './CreateAccountSetup.tsx';
 import { BusinessScreen } from './screens/BusinessScreen/BusinessScreen.tsx';
 import { PlaceholderScreen } from './screens/PlaceholderScreen/PlaceholderScreen.tsx';
-import { DwollaBusinessScreen } from './screens/providers/dwolla/DwollaBusinessScreen/DwollaBusinessScreen.tsx';
-import { UsioBusinessScreen } from './screens/providers/usio/UsioBusinessScreen/UsioBusinessScreen.tsx';
 import { ProviderScreen } from './screens/ProviderScreen/ProviderScreen.tsx';
 import { ReviewScreen } from './screens/ReviewScreen/ReviewScreen.tsx';
 import { SCREENS } from './steps.ts';
 
 const SCREEN_ELEMENTS = {
   business: <BusinessScreen />,
-  dwollaBusiness: <DwollaBusinessScreen />,
   provider: <ProviderScreen />,
   review: <ReviewScreen />,
-  usioBusiness: <UsioBusinessScreen />,
 };
 
 // Screens with the date picker load when first opened, so its code stays out of the bundle
@@ -24,29 +20,9 @@ const LAZY_SCREENS: Partial<Record<string, RouteObject['lazy']>> = {
     Component: (await import('./screens/AboutScreen/AboutScreen.tsx'))
       .AboutScreen,
   }),
-  dwollaAbout: async () => ({
-    Component: (
-      await import('./screens/providers/dwolla/DwollaAboutScreen/DwollaAboutScreen.tsx')
-    ).DwollaAboutScreen,
-  }),
-  dwollaOwners: async () => ({
-    Component: (
-      await import('./screens/providers/dwolla/DwollaOwnersScreen/DwollaOwnersScreen.tsx')
-    ).DwollaOwnersScreen,
-  }),
   owners: async () => ({
     Component: (await import('./screens/OwnersScreen/OwnersScreen.tsx'))
       .OwnersScreen,
-  }),
-  usioAbout: async () => ({
-    Component: (
-      await import('./screens/providers/usio/UsioAboutScreen/UsioAboutScreen.tsx')
-    ).UsioAboutScreen,
-  }),
-  usioOwners: async () => ({
-    Component: (
-      await import('./screens/providers/usio/UsioOwnersScreen/UsioOwnersScreen.tsx')
-    ).UsioOwnersScreen,
   }),
 };
 

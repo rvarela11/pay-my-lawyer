@@ -11,16 +11,6 @@ import {
   SCREEN_IDS,
   type ScreenId,
 } from './ids.ts';
-import {
-  DWOLLA_ABOUT_FIELDS,
-  DWOLLA_BUSINESS_FIELDS,
-  DWOLLA_OWNERS_FIELDS,
-} from './screens/providers/dwolla/fields.ts';
-import {
-  USIO_ABOUT_FIELDS,
-  USIO_BUSINESS_FIELDS,
-  USIO_OWNERS_FIELDS,
-} from './screens/providers/usio/fields.ts';
 
 // fields: the names Next checks, in the form the screen belongs to.
 type Screen = { fields: readonly string[]; path: string; title: string };
@@ -49,22 +39,6 @@ export const SCREENS: Record<ScreenId, Screen> = {
     path: PATHS.setupBusiness,
     title: 'Business details',
   },
-  [SCREEN_IDS.dwollaAbout]: {
-    fields: DWOLLA_ABOUT_FIELDS,
-    path: PATHS.setupDwollaAbout,
-    title: 'About you',
-  },
-  [SCREEN_IDS.dwollaBusiness]: {
-    fields: DWOLLA_BUSINESS_FIELDS,
-    path: PATHS.setupDwollaBusiness,
-    title: 'Business details',
-  },
-  [SCREEN_IDS.dwollaOwners]: {
-    fields: DWOLLA_OWNERS_FIELDS,
-    path: PATHS.setupDwollaOwners,
-    title: 'Beneficial owners',
-  },
-  [SCREEN_IDS.ids]: { fields: [], path: PATHS.setupIds, title: 'ID documents' },
   [SCREEN_IDS.owners]: {
     fields: OWNERS_FIELDS,
     path: PATHS.setupOwners,
@@ -80,21 +54,6 @@ export const SCREENS: Record<ScreenId, Screen> = {
     fields: [],
     path: PATHS.setupReview,
     title: 'Review & submit',
-  },
-  [SCREEN_IDS.usioAbout]: {
-    fields: USIO_ABOUT_FIELDS,
-    path: PATHS.setupUsioAbout,
-    title: 'About you',
-  },
-  [SCREEN_IDS.usioBusiness]: {
-    fields: USIO_BUSINESS_FIELDS,
-    path: PATHS.setupUsioBusiness,
-    title: 'Business details',
-  },
-  [SCREEN_IDS.usioOwners]: {
-    fields: USIO_OWNERS_FIELDS,
-    path: PATHS.setupUsioOwners,
-    title: 'Beneficial owners',
   },
 };
 
