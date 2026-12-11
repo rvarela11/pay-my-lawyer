@@ -49,16 +49,31 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
       return;
     }
 
+    if (
+      !(await openFirstFailing(
+        current,
+        getScreensBeforeReview(provider, current),
+      ))
+    ) {
+      await navigate(SCREENS.review.path);
+    }
+  };
+
+  // Opens the first of these screens whose answers fail, and says whether it found one.
+  const openFirstFailing = async (
+    current: ScreenId,
+    screens: ScreenId[],
+  ): Promise<boolean> => {
     const form = forms.getForm(current);
 
-    for (const id of getScreensBeforeReview(provider, current)) {
+    for (const id of screens) {
       if (!(await checkScreen(form, id, { focus: false }))) {
         await navigate(SCREENS[id].path);
-        return;
+        return true;
       }
     }
 
-    await navigate(SCREENS.review.path);
+    return false;
   };
 
   // submitted: the application was just sent, so the lock starts as the next screen opens (any earlier
@@ -115,9 +130,22 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
       return;
     }
 
+    // Review can be reopened with the browser's Back button after an earlier screen was broken, so
+    // check every screen again before sending.
+    const order = getScreenOrder(provider);
+
+    if (
+      await openFirstFailing(
+        current,
+        order.slice(0, order.indexOf(SCREEN_IDS.review)),
+      )
+    ) {
+      return;
+    }
+
     const sent = await submit({
       // Through the schema, so the answers are typed and sent the way they were checked (trimmed).
-      // Every screen passed its checks before Review, so parse() does not throw here.
+      // Every screen passed above, so parse() does not throw.
       answers: setupSchema.parse(forms.getForm(current).getValues()),
       origin: ORIGINS.landing,
       provider,

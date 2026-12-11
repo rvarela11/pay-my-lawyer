@@ -1280,6 +1280,26 @@ describe('CreateAccountSetup', () => {
       ).toBeInTheDocument();
     });
 
+    it('opens the first screen that fails when Submit application finds a broken answer', async () => {
+      const { router, user } = await toReview();
+
+      await user.click(
+        screen.getByRole('link', { name: 'Edit business details' }),
+      );
+      await heading('Business details');
+      await user.clear(screen.getByLabelText('Legal business name'));
+      await act(() => router.navigate(-1));
+      await heading('Review & submit');
+      await user.click(
+        screen.getByRole('button', { name: 'Submit application' }),
+      );
+
+      // Review shows a Business details section too, so wait for the screen's field.
+      expect(
+        await screen.findByLabelText('Legal business name'),
+      ).toHaveAccessibleDescription('Legal business name is required');
+    });
+
     it('states what submitting means', async () => {
       await toReview();
 
