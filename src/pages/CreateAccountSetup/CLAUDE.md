@@ -14,7 +14,7 @@
 ## Validation
 
 - The setup form's schema (`setupSchema`) is in `validation.ts`, built from the rules in `rules.ts`; its field names and each screen's field list are in `fields.ts`.
-- Beneficial owners: each owner is checked in the owner dialog's own form (`components/owners/OwnerDialog/validation.ts`), which gets `remaining` % as Yup context. `OWNERS_RULE` checks on Next that the applicant's % plus the owners' % is at most 100.
+- Beneficial owners: each owner is checked in the owner dialog's own form (`components/owners/OwnerDialog/validation.ts`), which builds its schema with `ownerSchema(remaining)`. `setupSchema`'s `superRefine` (`checkOwnersTotal`) checks on Next that the applicant's % plus the owners' % is at most 100.
 
 ## Adding a screen
 

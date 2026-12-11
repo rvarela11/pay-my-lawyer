@@ -585,6 +585,17 @@ describe('CreateAccountSetup', () => {
       ).toHaveAccessibleDescription('Bar Card number is required');
     });
 
+    it('says a first name of only spaces is required', async () => {
+      const { user } = await toAbout();
+
+      await paste(user, 'First name', '   ');
+      await user.tab();
+
+      expect(screen.getByLabelText('First name')).toHaveAccessibleDescription(
+        'First name is required',
+      );
+    });
+
     it('explains why it asks', async () => {
       await toAbout();
 
@@ -1267,6 +1278,26 @@ describe('CreateAccountSetup', () => {
       expect(
         screen.getByRole('button', { name: 'Back to review' }),
       ).toBeInTheDocument();
+    });
+
+    it('opens the first screen that fails when Submit application finds a broken answer', async () => {
+      const { router, user } = await toReview();
+
+      await user.click(
+        screen.getByRole('link', { name: 'Edit business details' }),
+      );
+      await heading('Business details');
+      await user.clear(screen.getByLabelText('Legal business name'));
+      await act(() => router.navigate(-1));
+      await heading('Review & submit');
+      await user.click(
+        screen.getByRole('button', { name: 'Submit application' }),
+      );
+
+      // Review shows a Business details section too, so wait for the screen's field.
+      expect(
+        await screen.findByLabelText('Legal business name'),
+      ).toHaveAccessibleDescription('Legal business name is required');
     });
 
     it('states what submitting means', async () => {
