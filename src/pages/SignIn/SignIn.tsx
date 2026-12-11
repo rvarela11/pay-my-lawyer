@@ -1,4 +1,4 @@
-import { yupResolver } from '@hookform/resolvers/yup';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Alert, Button, Link, Stack, TextField } from '@mui/material';
 import { useEffect, useRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -9,7 +9,11 @@ import { PATHS } from '@/routes/paths.ts';
 import { FIELDS } from './fields.ts';
 import styles from './SignIn.module.css';
 import { submitSignIn } from './submitSignIn.ts';
-import { type SignInValues, signInSchema } from './validation.ts';
+import {
+  SIGN_IN_DEFAULTS,
+  type SignInValues,
+  signInSchema,
+} from './validation.ts';
 
 const SERVER_ERROR_MESSAGE = 'We could not sign you in. Try again later.';
 const WRONG_CREDENTIALS_MESSAGE = 'Wrong email or password.';
@@ -24,9 +28,9 @@ export const SignIn = () => {
     handleSubmit,
     setError,
   } = useForm<SignInValues>({
-    defaultValues: signInSchema.getDefault(),
+    defaultValues: SIGN_IN_DEFAULTS,
     mode: 'onTouched',
-    resolver: yupResolver(signInSchema),
+    resolver: zodResolver(signInSchema),
     reValidateMode: 'onChange',
   });
 

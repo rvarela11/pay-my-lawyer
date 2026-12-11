@@ -1,4 +1,4 @@
-import { yupResolver } from '@hookform/resolvers/yup';
+import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Alert,
   Button,
@@ -17,6 +17,7 @@ import styles from './CreateAccount.module.css';
 import { FIELDS } from './fields.ts';
 import { submitCreateAccount } from './submitCreateAccount.ts';
 import {
+  CREATE_ACCOUNT_DEFAULTS,
   type CreateAccountValues,
   createAccountSchema,
   PASSWORD_MIN_LENGTH,
@@ -35,9 +36,9 @@ export const CreateAccount = () => {
     handleSubmit,
     setError,
   } = useForm<CreateAccountValues>({
-    defaultValues: createAccountSchema.getDefault(),
+    defaultValues: CREATE_ACCOUNT_DEFAULTS,
     mode: 'onTouched',
-    resolver: yupResolver(createAccountSchema),
+    resolver: zodResolver(createAccountSchema),
     reValidateMode: 'onChange',
   });
 
