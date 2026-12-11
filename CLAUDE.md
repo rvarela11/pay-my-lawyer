@@ -20,7 +20,7 @@ Verify changes with `npx tsc -b && npm run lint && npm test -- --run && npm run 
 
 - Vitest + React Testing Library + user-event on jsdom. Test files sit beside the code they test (`CreateAccount.test.tsx` next to `CreateAccount.tsx`).
 - Test what the user sees and does: query by role or label, interact with `user-event`, and assert with jest-dom matchers (`toHaveFocus`, `toHaveAccessibleDescription`). Don't test implementation details.
-- Prefer page-level tests through the UI. Unit-test a schema or helper only when it has its own logic (conditional `.when()`, cross-field rules, custom `.test()`), not to re-test Yup or temporary JSON fakes.
+- Prefer page-level tests through the UI. Unit-test a schema or helper only when it has its own logic (conditional rules, cross-field rules, custom `.refine()`), not to re-test Zod or temporary JSON fakes.
 - Use the real router (`createMemoryRouter`) and the real JSON responses. For delays, use fake timers with `shouldAdvanceTime`.
 
 ## Gotchas
@@ -62,7 +62,7 @@ Verify changes with `npx tsc -b && npm run lint && npm test -- --run && npm run 
 - Meet WCAG 2.1 AA, stay responsive down to 320px, and respect `prefers-reduced-motion`.
 - A page-specific component gets its own folder under the page (`src/pages/Home/PaymentDemo/`).
 - When a page grows, group its files by role: `screens/` (one per route), `components/`, `hooks/` and `data/` (JSON files and fetch/storage boundaries). Config files (`fields.ts`, `validation.ts`) stay at the page root (see `src/pages/CreateAccountSetup/`). Once `components/` holds more than a handful of folders, group it too: `form/` (inputs and form layout), `wizard/` (the multi-step chrome) and one folder per feature the screens share (`owners/`).
-- In the setup wizard, Usio and Dwolla share one path and one React Hook Form up to Review: its screens sit at the root of `screens/`, its field names and each screen's field list in the page's `fields.ts`, its Yup schema and values type (`setupSchema`, `SetupValues`) in `validation.ts`, built from `rules.ts`. A provider only adds its own screens after Review (its `STAGES`). Don't branch on each provider; let `STAGES` decide.
+- In the setup wizard, Usio and Dwolla share one path and one React Hook Form up to Review: its screens sit at the root of `screens/`, its field names and each screen's field list in the page's `fields.ts`, its Zod schema and values type (`setupSchema`, `SetupValues`) in `validation.ts`, built from `rules.ts`. A provider only adds its own screens after Review (its `STAGES`). Don't branch on each provider; let `STAGES` decide.
 - Data sits in a file beside the page or component that uses it (`products.ts`, `PaymentDemo/demo.ts`).
 
 ## SEO
