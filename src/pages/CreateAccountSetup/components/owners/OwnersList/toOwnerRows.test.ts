@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ownerSchema } from '../OwnerDialog/validation.ts';
+import { OWNER_DEFAULTS } from '../OwnerDialog/validation.ts';
 import { type Applicant, toOwnerRows, totalOwnership } from './toOwnerRows.ts';
 
 const APPLICANT: Applicant = {
@@ -11,7 +11,7 @@ const APPLICANT: Applicant = {
 };
 
 const BEN = {
-  ...ownerSchema.getDefault(),
+  ...OWNER_DEFAULTS,
   firstName: 'Ben',
   id: 'ben',
   jobTitle: 'Partner',

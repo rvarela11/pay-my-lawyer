@@ -117,7 +117,8 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
 
     const sent = await submit({
       // Through the schema, so the answers are typed and sent the way they were checked (trimmed).
-      answers: setupSchema.cast(forms.getForm(current).getValues()),
+      // Every screen passed its checks before Review, so parse() does not throw here.
+      answers: setupSchema.parse(forms.getForm(current).getValues()),
       origin: ORIGINS.landing,
       provider,
     });

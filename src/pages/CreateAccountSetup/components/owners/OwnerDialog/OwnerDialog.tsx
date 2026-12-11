@@ -1,4 +1,4 @@
-import { yupResolver } from '@hookform/resolvers/yup';
+import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Button,
   Dialog,
@@ -18,7 +18,7 @@ import { OwnershipField } from '@/pages/CreateAccountSetup/components/form/Owner
 import { SsnField } from '@/pages/CreateAccountSetup/components/form/SsnField/SsnField.tsx';
 import { StateSelect } from '@/pages/CreateAccountSetup/components/form/StateSelect/StateSelect.tsx';
 import { OWNER_FIELDS } from './fields.ts';
-import { type Owner, ownerSchema } from './validation.ts';
+import { type Owner, OWNER_DEFAULTS, ownerSchema } from './validation.ts';
 
 type Props = {
   onCancel: () => void;
@@ -44,10 +44,9 @@ export const OwnerDialog = ({
   remaining,
 }: Props) => {
   const form = useForm<Owner>({
-    context: { remaining },
-    defaultValues: owner ?? ownerSchema.getDefault(),
+    defaultValues: owner ?? OWNER_DEFAULTS,
     mode: 'onTouched',
-    resolver: yupResolver(ownerSchema),
+    resolver: zodResolver(ownerSchema(remaining)),
   });
   const { handleSubmit, reset } = form;
 
@@ -62,7 +61,7 @@ export const OwnerDialog = ({
 
   useEffect(() => {
     if (open) {
-      reset(owner ?? ownerSchema.getDefault());
+      reset(owner ?? OWNER_DEFAULTS);
     }
   }, [open, owner, reset]);
 

@@ -585,6 +585,17 @@ describe('CreateAccountSetup', () => {
       ).toHaveAccessibleDescription('Bar Card number is required');
     });
 
+    it('says a first name of only spaces is required', async () => {
+      const { user } = await toAbout();
+
+      await paste(user, 'First name', '   ');
+      await user.tab();
+
+      expect(screen.getByLabelText('First name')).toHaveAccessibleDescription(
+        'First name is required',
+      );
+    });
+
     it('explains why it asks', async () => {
       await toAbout();
 
