@@ -26,7 +26,7 @@ Verify changes with `npx tsc -b && npm run lint && npm test -- --run && npm run 
 ## Gotchas
 
 - CI (GitHub Pages deploy) runs on Linux, which is case-sensitive. Keep file and folder casing consistent and use `git mv` for case-only renames.
-- The site is served under `/pay-my-lawyer/`. `base` in `vite.config.ts` sets it, and the router basename reads `import.meta.env.BASE_URL`. Build static asset URLs from `import.meta.env.BASE_URL` (or `%BASE_URL%` in `index.html`).
+- The site is served under `/pay-my-lawyer-web/`. `base` in `vite.config.ts` sets it, and the router basename reads `import.meta.env.BASE_URL`. Build static asset URLs from `import.meta.env.BASE_URL` (or `%BASE_URL%` in `index.html`).
 - The build copies `index.html` to `404.html` as the SPA fallback, so real routes return HTTP 404 on GitHub Pages.
 - Path constants live in `src/routes/paths.ts` (`PATHS`). `/forgot-password` has no route yet.
 
@@ -72,7 +72,7 @@ All meta, Open Graph and JSON-LD tags are static in `index.html` (link-preview c
 ### Launch checklist
 
 1. Before launch, the build must write an HTML file per route (`dist/products/index.html`, …), each with its own canonical, `og:url` and `<title>`. Otherwise GitHub Pages serves real routes from `404.html` with HTTP 404 and crawlers won't index them.
-2. In `index.html`, replace `https://rvarela11.github.io/pay-my-lawyer` with `https://paymylawyer.cc` (canonical, `og:url`, `og:image`, `twitter:image`, JSON-LD `url` and `logo`).
+2. In `index.html`, replace `https://rvarela11.github.io/pay-my-lawyer-web` with `https://paymylawyer.cc` (canonical, `og:url`, `og:image`, `twitter:image`, JSON-LD `url` and `logo`).
 3. Set `base: '/'` in `vite.config.ts`.
 4. Remove the `noindex` meta tag.
 5. `robots.txt`: allow all and add a `Sitemap:` line; add `sitemap.xml`.
