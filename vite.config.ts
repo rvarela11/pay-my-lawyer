@@ -6,7 +6,7 @@ import { defineConfig } from 'vite';
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/pay-my-lawyer/',
+  base: '/pay-my-lawyer-web/',
   plugins: [react()],
   resolve: {
     alias: {

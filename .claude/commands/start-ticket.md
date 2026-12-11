@@ -4,7 +4,7 @@ argument-hint: <issue number>
 allowed-tools: Bash(git checkout:*), Bash(git pull:*), Bash(git status:*), Bash(gh issue view:*), Bash(gh project:*)
 ---
 
-Start ticket #$ARGUMENTS in `rvarela11/pay-my-lawyer`.
+Start ticket #$ARGUMENTS in `rvarela11/pay-my-lawyer-web`.
 
 1. Run `git status`. If there are uncommitted changes, stop and ask what to do with them.
 2. `git checkout main && git pull`, then `git checkout -b $ARGUMENTS-<slug>`, where `<slug>` is 2–4 lowercase words from the ticket's title (e.g. `71-group-setup-components`).
